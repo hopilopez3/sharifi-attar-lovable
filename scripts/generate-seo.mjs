@@ -32,7 +32,7 @@ function escapeHtml(str) {
 function extractOils(tsSource) {
   const oils = [];
   const oilRegex =
-    /\{\s*id:\s*'([^']+)',\s*name:\s*'([^']+)',\s*img:\s*'([^']+)',\s*family:\s*'([^']+)',\s*tier:\s*(\d+),\s*acc:\s*'([^']+)',\s*top:\s*'([^']+)',\s*heart:\s*'([^']+)',\s*base:\s*'([^']+)',\s*long:\s*'([^']+)'/g;
+    /\{\s*id:\s*'([^']+)',\s*name:\s*'([^']+)',\s*(?:p12:\s*\d+,\s*)?img:\s*'([^']+)',\s*family:\s*'([^']+)',\s*tier:\s*(\d+),\s*acc:\s*'([^']+)',\s*top:\s*'([^']+)',\s*heart:\s*'([^']+)',\s*base:\s*'([^']+)',\s*long:\s*'([^']+)'/g;
   let m;
   while ((m = oilRegex.exec(tsSource)) !== null) {
     oils.push({
@@ -63,7 +63,7 @@ function extractGifts(tsSource) {
     },
   ];
   const giftRegex =
-    /\{\s*id:\s*'([^']+)',\s*name:\s*'([^']+)',\s*img:\s*'([^']+)',\s*occ:\s*'([^']+)',\s*inc:\s*'([^']+)',\s*vars:\s*\[\{\s*l:\s*'([^']+)',\s*p:\s*(\d+)/g;
+    /\{\s*id:\s*'([^']+)',\s*name:\s*'([^']+)',\s*(?:p12:\s*\d+,\s*)?img:\s*'([^']+)',\s*occ:\s*'([^']+)',\s*inc:\s*'([^']+)',\s*vars:\s*\[\{\s*l:\s*'([^']+)',\s*p:\s*(\d+)/g;
   let m;
   while ((m = giftRegex.exec(tsSource)) !== null) {
     gifts.push({
@@ -146,7 +146,7 @@ function main() {
   // 1. Generate 34 individual product pages (/attar/<slug>/index.html)
   for (const oil of oils) {
     const slug = slugify(oil.name);
-    const prices = TIER[oil.tier];
+    const prices = { ...TIER[oil.tier], ...(['Shahi Oud','Tobacco Oud','Oud Rose','Kashmiri Oud'].includes(oil.name) ? { '12ML': 1799 } : {}) };
     const canonical = `${SITE}/attar/${slug}/`;
     const title = `${oil.name} Attar Price in Bangladesh (৳${prices['3ML']}) | 100% Pure Oil | Sharifi Attar BD`;
     const description = `Buy 100% pure alcohol-free ${oil.name} attar oil in Bangladesh from Sharifi Attar BD. Notes: ${oil.acc}. 3ML ৳${prices['3ML']}, 6ML ৳${prices['6ML']}, 12ML ৳${prices['12ML']}. Longevity ${oil.long}. Nationwide Cash on Delivery.`;
@@ -204,7 +204,7 @@ function main() {
   for (const gift of gifts) {
     const slug = slugify(gift.name);
     const canonical = `${SITE}/combos/${slug}/`;
-    const title = `${gift.name} (৳${gift.price}) | Pure Attar Gift Box Bangladesh | Sharifi Attar BD`;
+    const title = `${gift.name} (৳${gift.price}) | Pure Attar Combo Pack Bangladesh | Sharifi Attar BD`;
     const description = `Order ${gift.name} by Sharifi Attar BD for ৳${gift.price}. Includes ${gift.inc}. 100% pure alcohol-free attar oils in pocket roll-on bottles with nationwide Cash on Delivery in Bangladesh.`;
 
     const schema = {
