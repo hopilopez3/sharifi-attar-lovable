@@ -132,7 +132,7 @@ export default function App() {
     if (modalOil) {
       document.title = `${modalOil.name} Pure Attar Oil (${fmtTaka(oilPrice(modalOil, modalSize))}) | Sharifi Attar BD`;
     } else {
-      document.title = lang === 'bn' ? DEFAULT_TITLE_BN : DEFAULT_TITLE_EN;
+      document.title = window.location.pathname.replace(/\/+$/, '') === '/attar' ? 'All 34 Pure Attar Oils in Bangladesh | Sharifi Attar BD' : lang === 'bn' ? DEFAULT_TITLE_BN : DEFAULT_TITLE_EN;
     }
   }, [modalOil, modalSize, lang]);
 
