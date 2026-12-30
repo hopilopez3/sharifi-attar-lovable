@@ -27,7 +27,7 @@ import {
   SHORTS,
   SizeKey,
   slugify,
-  TIER,
+  oilPrice,
   VAULT,
   VESSEL_IMAGES,
   WA,
@@ -569,8 +569,8 @@ export default function App() {
                         <a href={`/attar/${slugify(o.name)}/`} onClick={(e) => openModal(o, e)}>{o.name}</a>
                       </h4>
                       <div className="shelf-row">
-                        <b className="tab">{fmtTaka(TIER[o.tier][size], lang)}</b>
-                        <button type="button" className="c-add" style={{ padding: '.36rem .65rem' }} onClick={() => addBag({ id: o.id, n: o.name, v: size, p: TIER[o.tier][size] })}>{t.add} {size}</button>
+                        <b className="tab">{fmtTaka(oilPrice(o, size), lang)}</b>
+                        <button type="button" className="c-add" style={{ padding: '.36rem .65rem' }} onClick={() => addBag({ id: o.id, n: o.name, v: size, p: oilPrice(o, size) })}>{t.add} {size}</button>
                       </div>
                     </div>
                   </div>
@@ -625,7 +625,7 @@ export default function App() {
                     <div className="v-slide__ov" />
                     <div className="v-slide__info">
                       <div><h3>{o.name}</h3><small>{o.long} · {size}</small></div>
-                      <b className="tab">{fmtTaka(TIER[o.tier][size], lang)}</b>
+                      <b className="tab">{fmtTaka(oilPrice(o, size), lang)}</b>
                     </div>
                   </a>
                 </article>
@@ -651,7 +651,7 @@ export default function App() {
                       if (!o) return null;
                       return (
                         <button key={id} type="button" className={`l-btn ${layerBase === id ? 'active' : ''}`} onClick={() => setLayerBase(id)}>
-                          <span>{o.name}</span><small className="tab">{fmtTaka(TIER[o.tier][size], lang)}</small>
+                          <span>{o.name}</span><small className="tab">{fmtTaka(oilPrice(o, size), lang)}</small>
                         </button>
                       );
                     })}
@@ -696,7 +696,7 @@ export default function App() {
                       if (!o) return null;
                       return (
                         <button key={id} type="button" className={`l-btn ${layerTop === id ? 'active' : ''}`} onClick={() => setLayerTop(id)}>
-                          <span>{o.name}</span><small className="tab">{fmtTaka(TIER[o.tier][size], lang)}</small>
+                          <span>{o.name}</span><small className="tab">{fmtTaka(oilPrice(o, size), lang)}</small>
                         </button>
                       );
                     })}
@@ -842,11 +842,11 @@ export default function App() {
                         <h3 className="b-name">
                           <a href={`/attar/${slugify(o.name)}/`} onClick={(e) => openModal(o, e)}>{o.name}</a>
                         </h3>
-                        <span className="b-price tab">{fmtTaka(TIER[o.tier][size], lang)}</span>
+                        <span className="b-price tab">{fmtTaka(oilPrice(o, size), lang)}</span>
                       </div>
                       <p className="b-notes">{o.acc}</p>
                       <div className="b-acts">
-                        <button type="button" className="c-add" onClick={() => addBag({ id: o.id, n: o.name, v: size, p: TIER[o.tier][size] })}>{t.add} {size}</button>
+                        <button type="button" className="c-add" onClick={() => addBag({ id: o.id, n: o.name, v: size, p: oilPrice(o, size) })}>{t.add} {size}</button>
                         <button type="button" className="c-info" onClick={() => openModal(o)}>{t.radarBtn}</button>
                       </div>
                     </div>
@@ -954,7 +954,7 @@ export default function App() {
                 <span className="eyebrow eyebrow--bare">{t.bespokeKick}</span>
                 <h3 style={{ fontFamily: 'var(--serif)', fontSize: '1.85rem', fontWeight: 400, marginTop: '.6rem' }}>{t.bespokeTitle}</h3>
                 <p style={{ fontSize: '.82rem', color: 'var(--ivory-2)', margin: '.75rem auto 1.4rem', maxWidth: '25ch' }}>{t.bespokeDesc}</p>
-                <a className="btn btn--gold" href={`https://wa.me/${WA}?text=${encodeURIComponent('Assalamu Alaikum! Please help me curate a custom Sharifi Attar BD gift box.')}`} target="_blank" rel="noopener noreferrer">{t.chatWa}</a>
+                <a className="btn btn--gold" href={`https://wa.me/${WA}?text=${encodeURIComponent('Assalamu Alaikum! Please help me curate a custom Sharifi Attar BD combo pack.')}`} target="_blank" rel="noopener noreferrer">{t.chatWa}</a>
               </article>
             </div>
           </div>
@@ -1064,7 +1064,7 @@ export default function App() {
           {cmdMatches.length ? cmdMatches.map((o) => (
             <button key={o.id} type="button" className="cmd-it" onClick={() => openModal(o)}>
               <div><strong>{o.name}</strong><small>{famLabels[o.family]} · {o.acc}</small></div>
-              <b className="tab">{fmtTaka(TIER[o.tier][size], lang)}</b>
+              <b className="tab">{fmtTaka(oilPrice(o, size), lang)}</b>
             </button>
           )) : <div style={{ padding: '1.2rem', textAlign: 'center', color: 'var(--stone)' }}>{t.noMatch}</div>}
         </div>
