@@ -22,8 +22,8 @@ export default {
         },
       },
       fontFamily: {
-        serif: ['"Cormorant Garamond"', 'Didot', 'Georgia', 'serif'],
-        sans: ['"Plus Jakarta Sans"', '"Avenir Next"', 'system-ui', 'sans-serif'],
+        serif: ['"Cormorant Garamond"', '"Hind Siliguri"', '"Noto Sans Bengali"', 'Didot', 'Georgia', 'serif'],
+        sans: ['"Plus Jakarta Sans"', '"Hind Siliguri"', '"Noto Sans Bengali"', '"Avenir Next"', 'system-ui', 'sans-serif'],
         bn: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'system-ui', 'sans-serif'],
       },
     },

@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BrandMark } from './components/BrandMark';
 import { RadarChart } from './components/RadarChart';
 import {
   BagItem,
   CPD,
-  FAM,
+  FAM_I18N,
+  FAQ_ITEMS,
   FamilyKey,
   fmtTaka,
   GIFTS,
@@ -21,26 +22,39 @@ import {
   OILS,
   PAL,
   RIT,
+  RITUAL_STEPS,
   SB,
+  SHORTS,
   SizeKey,
+  slugify,
   TIER,
   VAULT,
   VESSEL_IMAGES,
   WA,
 } from './data/catalog';
 
-const RITUAL_STEPS = [
-  { num: '01', title: 'Warm Pulse Points', desc: 'A single glide per inner wrist lets body warmth diffuse top notes smoothly.' },
-  { num: '02', title: 'Behind Ears & Collar', desc: 'Dab behind the earlobe so your heart notes bloom gracefully as you move.' },
-  { num: '03', title: 'Never Rub Wrists', desc: 'Friction crushes citrus & rose molecules. Let pure oil settle naturally.' },
-  { num: '04', title: 'Touch Cotton & Panjabi Cuff', desc: 'Alcohol-free pure oil clings softly to natural fabric into the next morning.' },
-];
+const DEFAULT_TITLE_EN = 'Sharifi Attar BD | 100% Pure Alcohol-Free Attar Oils in Bangladesh';
+const DEFAULT_TITLE_BN = 'শরীফি আতর বিডি | ১০০% খাঁটি অ্যালকোহল-মুক্ত আতর তেল বাংলাদেশ';
 
-const SHORTS = [
-  { kicker: 'Flagship Review', title: '“Sultan Attar — Nothing Mixed”', desc: 'Inside our signature royal blend and transparent 3ML, 6ML & 12ML vessels.', href: 'https://m.youtube.com/@sharifiattar', cta: 'Watch Short →' },
-  { kicker: 'Longevity Test', title: '“Best Long-Lasting Oud Oils”', desc: 'Why pure undiluted agarwood & ambergris outlasts alcohol spray EDPs.', href: 'https://m.youtube.com/@sharifiattar', cta: 'Watch Short →' },
-  { kicker: 'Daily Fresh', title: '“Top Office & Campus Attars”', desc: 'Clean, airy bergamot & white musk choices tuned for Dhaka heat.', href: 'https://m.youtube.com/@sharifiattar', cta: 'Watch Short →' },
-];
+function findOilFromUrl(): Oil | null {
+  try {
+    const path = window.location.pathname.replace(/\/+$/, '');
+    const m = path.match(/^\/attar\/([a-z0-9-]+)$/i);
+    if (m) {
+      const slug = m[1].toLowerCase();
+      return OILS.find((o) => slugify(o.name) === slug) || null;
+    }
+    const params = new URLSearchParams(window.location.search);
+    const qOil = params.get('oil');
+    if (qOil) {
+      const slug = qOil.toLowerCase();
+      return OILS.find((o) => slugify(o.name) === slug || o.id.toLowerCase() === slug) || null;
+    }
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
 
 export default function App() {
   const [heroId, setHeroId] = useState<string>('3IW87KI9');
@@ -52,7 +66,14 @@ export default function App() {
   const [sort, setSort] = useState<'feat' | 'asc' | 'desc'>('feat');
   const [size, setSize] = useState<SizeKey>('3ML');
   const [zone, setZone] = useState<'dhaka' | 'outside'>('dhaka');
-  const [lang, setLang] = useState<LangKey>('en');
+  const [lang, setLang] = useState<LangKey>(() => {
+    try {
+      const saved = localStorage.getItem('sh_v5_lang');
+      return saved === 'bn' ? 'bn' : 'en';
+    } catch {
+      return 'en';
+    }
+  });
   const [scrub, setScrub] = useState<number>(38);
   const [ritStep, setRitStep] = useState<number>(0);
   const [giftVars, setGiftVars] = useState<Record<string, number>>({ '9PKOBQ7S': 1 });
@@ -68,19 +89,24 @@ export default function App() {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
   const [mobOpen, setMobOpen] = useState(false);
-  const [modalOil, setModalOil] = useState<Oil | null>(null);
+  const [modalOil, setModalOil] = useState<Oil | null>(() => findOilFromUrl());
   const [modalSize, setModalSize] = useState<SizeKey>('3ML');
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
   const [toastMsg, setToastMsg] = useState('');
+  const [railDragging, setRailDragging] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const railRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef({ active: false, startX: 0, startScroll: 0, moved: false });
   const cmdInputRef = useRef<HTMLInputElement | null>(null);
   const toastTimer = useRef<number | null>(null);
   const heroIdRef = useRef(heroId);
   heroIdRef.current = heroId;
+
+  const t = I18N[lang];
+  const famLabels = FAM_I18N[lang];
 
   const toast = (m: string) => {
     setToastMsg(m);
@@ -97,19 +123,46 @@ export default function App() {
   }, [favs]);
 
   useEffect(() => {
+    try { localStorage.setItem('sh_v5_lang', lang); } catch { /* ignore */ }
+    document.body.dataset.lang = lang;
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    if (modalOil) {
+      document.title = `${modalOil.name} Pure Attar Oil (${fmtTaka(TIER[modalOil.tier][modalSize])}) | Sharifi Attar BD`;
+    } else {
+      document.title = lang === 'bn' ? DEFAULT_TITLE_BN : DEFAULT_TITLE_EN;
+    }
+  }, [modalOil, modalSize, lang]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setModalOil(findOilFromUrl());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
     const p = PAL[heroId] || PAL['3IW87KI9'];
     if (p[2]) document.documentElement.style.setProperty('--aura', p[2]);
     if (p[3]) document.documentElement.style.setProperty('--aura2', p[3]);
   }, [heroId]);
 
   useEffect(() => {
-    document.body.dataset.lang = lang;
-  }, [lang]);
-
-  useEffect(() => {
     const overlay = bagOpen || cmdOpen || mobOpen || !!modalOil;
     document.body.classList.toggle('no-scroll', overlay);
   }, [bagOpen, cmdOpen, mobOpen, modalOil]);
+
+  const closeModal = useCallback(() => {
+    setModalOil(null);
+    try {
+      if (window.location.pathname.startsWith('/attar/') || window.location.search.includes('oil=')) {
+        window.history.pushState({}, '', '/');
+      }
+    } catch { /* ignore */ }
+  }, []);
 
   useEffect(() => {
     const onScroll = () => {
@@ -129,7 +182,7 @@ export default function App() {
         setBagOpen(false);
         setCmdOpen(false);
         setMobOpen(false);
-        setModalOil(null);
+        closeModal();
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -138,7 +191,47 @@ export default function App() {
       window.removeEventListener('scroll', onScroll);
       document.removeEventListener('keydown', onKey);
     };
+  }, [closeModal]);
+
+  // Desktop mouse drag-to-swipe for the Royal Vault rail
+  useEffect(() => {
+    const onMouseMove = (e: MouseEvent) => {
+      const st = dragStateRef.current;
+      const rail = railRef.current;
+      if (!st.active || !rail) return;
+      const dx = e.clientX - st.startX;
+      if (Math.abs(dx) > 6) {
+        st.moved = true;
+      }
+      rail.scrollLeft = st.startScroll - dx * 1.15;
+    };
+    const onMouseUp = () => {
+      const st = dragStateRef.current;
+      if (!st.active) return;
+      st.active = false;
+      setRailDragging(false);
+      window.setTimeout(() => {
+        dragStateRef.current.moved = false;
+      }, 60);
+    };
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
   }, []);
+
+  const handleRailMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || !railRef.current) return;
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScroll: railRef.current.scrollLeft,
+      moved: false,
+    };
+    setRailDragging(true);
+  };
 
   // Layered bokeh & rising gold sparks canvas
   useEffect(() => {
@@ -192,7 +285,6 @@ export default function App() {
   const heroOil = useMemo(() => OILS.find((o) => o.id === heroId) || OILS[0], [heroId]);
   const baseOil = useMemo(() => OILS.find((o) => o.id === layerBase) || OILS[0], [layerBase]);
   const topOil = useMemo(() => OILS.find((o) => o.id === layerTop) || OILS[3], [layerTop]);
-  const t = I18N[lang];
 
   const filteredOils = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -217,9 +309,9 @@ export default function App() {
         !term ||
         o.name.toLowerCase().includes(term) ||
         o.acc.toLowerCase().includes(term) ||
-        FAM[o.family].toLowerCase().includes(term)
+        famLabels[o.family].toLowerCase().includes(term)
     ).slice(0, 10);
-  }, [cmdQuery]);
+  }, [cmdQuery, famLabels]);
 
   const addBag = (item: { id: string; n: string; v: string; p: number }) => {
     const k = `${item.id}__${item.v}`;
@@ -227,22 +319,32 @@ export default function App() {
       const ex = prev.find((x) => x.k === k);
       return ex ? prev.map((x) => (x.k === k ? { ...x, q: x.q + 1 } : x)) : [...prev, { ...item, k, q: 1 }];
     });
-    toast(`Added ${item.n} (${item.v})`);
+    toast(`${t.toastAdded} ${item.n} (${item.v})`);
   };
 
   const toggleFav = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    e.preventDefault();
     setFavs((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
-      toast('Saved to Favorites ♥');
+      toast(t.toastFav);
       return [...prev, id];
     });
   };
 
-  const openModal = (oil: Oil) => {
-    setBagOpen(false); setCmdOpen(false); setMobOpen(false);
+  const openModal = (oil: Oil, e?: React.MouseEvent) => {
+    if (e) e.preventDefault();
+    setBagOpen(false);
+    setCmdOpen(false);
+    setMobOpen(false);
     setModalOil(oil);
     setModalSize(size);
+    try {
+      const targetPath = `/attar/${slugify(oil.name)}/`;
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ oil: oil.id }, '', targetPath);
+      }
+    } catch { /* ignore */ }
   };
 
   const bagCount = bag.reduce((s, i) => s + i.q, 0);
@@ -250,9 +352,9 @@ export default function App() {
   const ship = zone === 'dhaka' ? 60 : 120;
   const bagTotal = bag.length ? bagSub + ship : 0;
   const waMessage = [
-    'Assalamu Alaikum! Order from Sharifi Attar BD:',
+    'Assalamu Alaikum! Order from Sharifi Attar BD (sharifiattar.com):',
     '',
-    ...bag.map((i, x) => `${x + 1}. ${i.n} (${i.v}) × ${i.q} — ${fmtTaka(i.p * i.q)}`),
+    ...bag.map((i, x) => `${x + 1}. ${i.n} (${i.v}) × ${i.q} - ${fmtTaka(i.p * i.q)}`),
     '',
     `Subtotal: ${fmtTaka(bagSub)}`,
     `Delivery (${zone === 'dhaka' ? 'Inside Dhaka' : 'Outside Dhaka'}): ${fmtTaka(ship)}`,
@@ -271,28 +373,29 @@ export default function App() {
   const mm = Math.round((hr - hh) * 60) >= 30 ? '30' : '00';
   const ap = hh >= 12 ? 'PM' : 'AM';
   const h12 = hh > 12 ? hh - 12 : hh;
-  const activeRit = RIT[ritStep];
+  const activeRit = RIT[lang][ritStep];
 
   const selectSize = (s: SizeKey, announce = false) => {
     setSize(s);
-    if (announce) toast(`Live ${s} prices across all 34 oils`);
+    if (announce) toast(`${s} ${t.toastSize}`);
   };
 
   return (
     <>
       <header className={`hdr ${scrolled ? 'scrolled' : ''}`} id="hdr">
         <div className="hdr__in">
-          <a href="#top" className="brand" aria-label="Sharifi Attar">
+          <a href="#top" className="brand" aria-label="Sharifi Attar BD">
             <BrandMark size={34} gradId="shHeader" />
             <span>Sharifi Attar</span>
           </a>
           <nav aria-label="Primary">
             <ul className="nav">
-              <li><a href="#occasions">Occasions</a></li>
-              <li><a href="#vault">Vault</a></li>
-              <li><a href="#layering">Layering</a></li>
-              <li><a href="#collection">Collection</a></li>
-              <li><a href="#gifts">Gift Sets</a></li>
+              <li><a href="#occasions">{t.navOcc}</a></li>
+              <li><a href="#vault">{t.navVault}</a></li>
+              <li><a href="#layering">{t.navLayer}</a></li>
+              <li><a href="#collection">{t.navCol}</a></li>
+              <li><a href="#gifts">{t.navGifts}</a></li>
+              <li><a href="#faq">{t.navFaq}</a></li>
             </ul>
           </nav>
           <div className="hdr__act">
@@ -300,10 +403,10 @@ export default function App() {
               type="button"
               className="pill-act"
               onClick={() => { setCmdOpen(true); setCmdQuery(''); window.setTimeout(() => cmdInputRef.current?.focus(), 60); }}
-              aria-label="Search"
+              aria-label={t.search}
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-              <span className="lbl-txt">Search</span>
+              <span className="lbl-txt">{t.search}</span>
               <span className="kbd">⌘K</span>
             </button>
             <button
@@ -315,13 +418,13 @@ export default function App() {
               <span style={{ color: 'var(--ruby)' }}>♥</span>
               <span className="cnt cnt--ruby tab">{favs.length}</span>
             </button>
-            <div className="lang-sw">
+            <div className="lang-sw" role="group" aria-label="Language switcher">
               <button type="button" className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
               <button type="button" className={lang === 'bn' ? 'active' : ''} onClick={() => setLang('bn')}>বাংলা</button>
             </div>
             <button type="button" className="bag-btn" onClick={() => setBagOpen(true)}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M6 8h12l1 12H5L6 8Z" /><path d="M9 8V6a3 3 0 1 1 6 0v2" /></svg>
-              <span className="bag-lbl">Bag</span>
+              <span className="bag-lbl">{t.bag}</span>
               <span className="cnt tab">{bagCount}</span>
             </button>
             <button type="button" className="burger" onClick={() => setMobOpen(true)} aria-label="Menu">
@@ -333,14 +436,14 @@ export default function App() {
       </header>
 
       <div className={`mob-nav ${mobOpen ? 'open' : ''}`}>
-        <button type="button" className="x" onClick={() => setMobOpen(false)}>✕</button>
-        <a href="#occasions" onClick={() => setMobOpen(false)}>Occasions</a>
-        <a href="#vault" onClick={() => setMobOpen(false)}>Royal Vault</a>
-        <a href="#layering" onClick={() => setMobOpen(false)}>Layering Studio</a>
-        <a href="#sillage" onClick={() => setMobOpen(false)}>Performance Curve</a>
-        <a href="#collection" onClick={() => setMobOpen(false)}>All 34 Pure Oils</a>
-        <a href="#gifts" onClick={() => setMobOpen(false)}>Gift Coffrets</a>
-        <a href="#boutique" onClick={() => setMobOpen(false)}>Showroom</a>
+        <button type="button" className="x" onClick={() => setMobOpen(false)} aria-label="Close menu">✕</button>
+        <a href="#occasions" onClick={() => setMobOpen(false)}>{t.navOcc}</a>
+        <a href="#vault" onClick={() => setMobOpen(false)}>{t.navVault}</a>
+        <a href="#layering" onClick={() => setMobOpen(false)}>{t.navLayer}</a>
+        <a href="#collection" onClick={() => setMobOpen(false)}>{t.navCol}</a>
+        <a href="#gifts" onClick={() => setMobOpen(false)}>{t.navGifts}</a>
+        <a href="#faq" onClick={() => setMobOpen(false)}>{t.navFaq}</a>
+        <a href="#boutique" onClick={() => setMobOpen(false)}>{t.navShowroom}</a>
       </div>
 
       <main id="top">
@@ -364,7 +467,7 @@ export default function App() {
             <div>
               <span className="eyebrow">{t.hKick}</span>
               <h1 className="hero__h1">
-                <span>{t.hT1}</span>
+                <span>{t.hT1} </span>
                 <em className="foil">{t.hT2}</em>
               </h1>
               <p className="hero__lead">{t.hLead}</p>
@@ -373,9 +476,9 @@ export default function App() {
                 <a href="#layering" className="link-u">{t.hC2}</a>
               </div>
               <div className="hero__stats">
-                <div><strong className="tab">100%</strong><span>Pure · 0% Alcohol</span></div>
-                <div><strong className="tab">৳299</strong><span>Entry Price (3ML)</span></div>
-                <div><strong className="tab">16h+</strong><span>Wear On Fabric</span></div>
+                <div><strong className="tab">{t.stat1v}</strong><span>{t.stat1l}</span></div>
+                <div><strong className="tab">{t.stat2v}</strong><span>{t.stat2l}</span></div>
+                <div><strong className="tab">{t.stat3v}</strong><span>{t.stat3l}</span></div>
               </div>
             </div>
 
@@ -383,21 +486,31 @@ export default function App() {
               <div className="orbit" />
               <div className="orbit2" />
               <div className="float-radar">
-                <small>Scent Profile</small>
-                <RadarChart values={heroOil.r} size={126} />
+                <small>{t.scentProfile}</small>
+                <RadarChart values={heroOil.r} size={126} lang={lang} />
               </div>
               <div className="float-tag">
-                <small>Key Accord</small>
+                <small>{t.keyAccord}</small>
                 <strong>{heroOil.acc}</strong>
               </div>
-              <div className="flacon-stage" ref={stageRef} onClick={() => openModal(heroOil)} title="Tap for full notes & sizes">
+              <a
+                href={`/attar/${slugify(heroOil.name)}/`}
+                className="flacon-stage"
+                ref={stageRef as unknown as React.RefObject<HTMLAnchorElement>}
+                onClick={(e) => openModal(heroOil, e)}
+                title={t.tapNotes}
+              >
                 <div className="flacon-mask">
-                  <img src={mediaUrl(heroOil.img)} alt={`Sharifi Attar ${heroOil.name}`} />
+                  <img
+                    src={mediaUrl(heroOil.img)}
+                    alt={`Sharifi Attar ${heroOil.name} Pure Attar Oil`}
+                    fetchPriority="high"
+                  />
                 </div>
-              </div>
+              </a>
               <div className="stage-meta">
                 <div className="stage-meta__name">{heroOil.name}</div>
-                <div className="stage-meta__sub tab">{FAM[heroOil.family]} · {heroOil.long} · {fmtTaka(heroOil.tier)} (3ML)</div>
+                <div className="stage-meta__sub tab">{famLabels[heroOil.family]} · {heroOil.long} · {fmtTaka(heroOil.tier, lang)} (3ML)</div>
               </div>
               <div className="stage-chips">
                 {HERO_CHIPS.map((id) => {
@@ -419,7 +532,7 @@ export default function App() {
           <div className="marquee__t">
             {[0, 1].map((dup) => (
               <div key={dup} className="marquee__g">
-                <span>100% Pure Oil</span><i>✦</i><span>Nothing Mixed</span><i>✦</i><span>Zero Alcohol</span><i>✦</i><span>3ML · 6ML · 12ML</span><i>✦</i><span>Bashundhara City Level 1</span><i>✦</i><span>Nationwide COD</span><i>✦</i><span>7-Day Replacement</span><i>✦</i>
+                <span>{t.mq1}</span><i>✦</i><span>{t.mq2}</span><i>✦</i><span>{t.mq3}</span><i>✦</i><span>{t.mq4}</span><i>✦</i><span>{t.mq5}</span><i>✦</i><span>{t.mq6}</span><i>✦</i><span>{t.mq7}</span><i>✦</i>
               </div>
             ))}
           </div>
@@ -429,12 +542,12 @@ export default function App() {
         <section className="em-band" id="occasions">
           <div className="wrap">
             <div className="s-head">
-              <div className="s-head__l"><span className="eyebrow">Curated By Moment</span><h2 className="h2">Choose your <em>occasion.</em></h2></div>
-              <p className="s-head__r">Tap any mood to reveal three master-matched pure oils ready for immediate wear.</p>
+              <div className="s-head__l"><span className="eyebrow">{t.occKick}</span><h2 className="h2">{t.occH1} <em>{t.occH2}</em></h2></div>
+              <p className="s-head__r">{t.occSub}</p>
             </div>
             <div className="occ-grid">
-              {OCCASIONS.map((item) => (
-                <button key={item.key} type="button" className={`occ-card framed ${occ === item.key ? 'active' : ''}`} onClick={() => setOcc(item.key)}>
+              {OCCASIONS[lang].map((item) => (
+                <button key={item.key} type="button" className={`occ-card framed ${occ === item.key ? 'active' : ''}`} data-occ={item.key} onClick={() => setOcc(item.key)}>
                   <small>{item.num} · {item.tag}</small>
                   <h3>{item.title}</h3>
                   <p>{item.desc}</p>
@@ -447,13 +560,17 @@ export default function App() {
                 if (!o) return null;
                 return (
                   <div key={id} className="shelf-card">
-                    <div className="shelf-m" onClick={() => openModal(o)}><img src={mediaUrl(o.img)} alt={`Sharifi Attar ${o.name}`} /></div>
+                    <a href={`/attar/${slugify(o.name)}/`} className="shelf-m" onClick={(e) => openModal(o, e)}>
+                      <img src={mediaUrl(o.img)} alt={`Sharifi Attar ${o.name}`} loading="lazy" decoding="async" />
+                    </a>
                     <div>
-                      <small>{FAM[o.family]}</small>
-                      <h4 onClick={() => openModal(o)}>{o.name}</h4>
+                      <small>{famLabels[o.family]}</small>
+                      <h4>
+                        <a href={`/attar/${slugify(o.name)}/`} onClick={(e) => openModal(o, e)}>{o.name}</a>
+                      </h4>
                       <div className="shelf-row">
-                        <b className="tab">{fmtTaka(TIER[o.tier][size])}</b>
-                        <button type="button" className="c-add" style={{ padding: '.36rem .65rem' }} onClick={() => addBag({ id: o.id, n: o.name, v: size, p: TIER[o.tier][size] })}>Add {size}</button>
+                        <b className="tab">{fmtTaka(TIER[o.tier][size], lang)}</b>
+                        <button type="button" className="c-add" style={{ padding: '.36rem .65rem' }} onClick={() => addBag({ id: o.id, n: o.name, v: size, p: TIER[o.tier][size] })}>{t.add} {size}</button>
                       </div>
                     </div>
                   </div>
@@ -463,13 +580,16 @@ export default function App() {
           </div>
         </section>
 
-        {/* 4. ROYAL VAULT */}
+        {/* 4. ROYAL VAULT (Draggable Desktop Swipe + Native Touch Swipe) */}
         <section className="noir-band" id="vault">
           <div className="wrap">
             <div className="s-head">
-              <div className="s-head__l"><span className="eyebrow">The Iconic Ten</span><h2 className="h2">The Royal <em>Vault.</em></h2></div>
+              <div className="s-head__l"><span className="eyebrow">{t.vaultKick}</span><h2 className="h2">{t.vaultH1} <em>{t.vaultH2}</em></h2></div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '1.3rem', flexWrap: 'wrap' }}>
-                <p className="s-head__r">Ten iconic creations. Tap any flacon for its live 6-axis olfactory radar &amp; sizes.</p>
+                <div>
+                  <p className="s-head__r">{t.vaultSub}</p>
+                  <span className="v-hint" style={{ marginTop: '.45rem' }}>↔ {t.vaultDragHint}</span>
+                </div>
                 <div className="v-arrows">
                   <button type="button" className="v-arr" onClick={() => railRef.current?.scrollBy({ left: -380, behavior: 'smooth' })} aria-label="Previous">←</button>
                   <button type="button" className="v-arr" onClick={() => railRef.current?.scrollBy({ left: 380, behavior: 'smooth' })} aria-label="Next">→</button>
@@ -477,21 +597,37 @@ export default function App() {
               </div>
             </div>
           </div>
-          <div className="v-rail" ref={railRef}>
+          <div
+            className={`v-rail ${railDragging ? 'dragging' : ''}`}
+            ref={railRef}
+            onMouseDown={handleRailMouseDown}
+            onDragStart={(e) => e.preventDefault()}
+          >
             {VAULT.map((id, i) => {
               const o = OILS.find((x) => x.id === id);
               if (!o) return null;
               return (
-                <article key={id} className="v-slide" onClick={() => openModal(o)}>
-                  <div className="v-slide__num">{String(i + 1).padStart(2, '0')} / {FAM[o.family]}</div>
-                  <div className="v-slide__m framed">
-                    <img src={mediaUrl(o.img)} alt={`Sharifi Attar ${o.name}`} />
+                <article key={id} className="v-slide">
+                  <div className="v-slide__num">{String(i + 1).padStart(2, '0')} / {famLabels[o.family]}</div>
+                  <a
+                    href={`/attar/${slugify(o.name)}/`}
+                    className="v-slide__m framed"
+                    draggable={false}
+                    onClick={(e) => {
+                      if (dragStateRef.current.moved) {
+                        e.preventDefault();
+                        return;
+                      }
+                      openModal(o, e);
+                    }}
+                  >
+                    <img src={mediaUrl(o.img)} alt={`Sharifi Attar ${o.name}`} draggable={false} loading="lazy" decoding="async" />
                     <div className="v-slide__ov" />
                     <div className="v-slide__info">
                       <div><h3>{o.name}</h3><small>{o.long} · {size}</small></div>
-                      <b className="tab">{fmtTaka(TIER[o.tier][size])}</b>
+                      <b className="tab">{fmtTaka(TIER[o.tier][size], lang)}</b>
                     </div>
-                  </div>
+                  </a>
                 </article>
               );
             })}
@@ -502,20 +638,20 @@ export default function App() {
         <section className="em-band" id="layering">
           <div className="wrap">
             <div className="s-head">
-              <div className="s-head__l"><span className="eyebrow">Signature Blend Atelier</span><h2 className="h2">The Dual-Drop <em>Studio.</em></h2></div>
-              <p className="s-head__r">Fuse one deep foundation oil with one luminous crown oil. Watch their scent profiles merge live.</p>
+              <div className="s-head__l"><span className="eyebrow">{t.layerKick}</span><h2 className="h2">{t.layerH1} <em>{t.layerH2}</em></h2></div>
+              <p className="s-head__r">{t.layerSub}</p>
             </div>
             <div className="layer-shell">
               <div className="layer-grid">
                 <div className="layer-col">
-                  <h3>01 · Foundation Base Oil</h3>
+                  <h3>{t.layerBaseTitle}</h3>
                   <div className="l-list">
                     {LB.map((id) => {
                       const o = OILS.find((x) => x.id === id);
                       if (!o) return null;
                       return (
                         <button key={id} type="button" className={`l-btn ${layerBase === id ? 'active' : ''}`} onClick={() => setLayerBase(id)}>
-                          <span>{o.name}</span><small className="tab">{fmtTaka(TIER[o.tier][size])}</small>
+                          <span>{o.name}</span><small className="tab">{fmtTaka(TIER[o.tier][size], lang)}</small>
                         </button>
                       );
                     })}
@@ -531,12 +667,12 @@ export default function App() {
                     <path d="M126 14C108 44 94 62 94 82c0 20 15 36 35 36 19 0 34-16 34-36 0-20-14-38-37-68Z" fill="url(#dropG2)" opacity=".86" style={{ mixBlendMode: 'screen' }} />
                     <circle cx="100" cy="82" r="10" fill="rgba(255,244,200,.42)" />
                   </svg>
-                  <small>Blended Accord · 14–18h</small>
+                  <small>{t.blendedAccord}</small>
                   <h4>{baseOil.name} × {topOil.name}</h4>
-                  <div className="l-radar"><RadarChart values={baseOil.r} overlayValues={topOil.r} size={168} /></div>
-                  <p>{FAM[baseOil.family]} depth crowned with luminous {FAM[topOil.family].toLowerCase()} projection.</p>
+                  <div className="l-radar"><RadarChart values={baseOil.r} overlayValues={topOil.r} size={168} lang={lang} /></div>
+                  <p>{famLabels[baseOil.family]} + {famLabels[topOil.family]}</p>
                   <div className="price tab">
-                    {fmtTaka(TIER[baseOil.tier][size] + TIER[topOil.tier][size])}{' '}
+                    {fmtTaka(TIER[baseOil.tier][size] + TIER[topOil.tier][size], lang)}{' '}
                     <span style={{ fontSize: '.82rem', color: 'var(--stone)' }}>(2 × {size})</span>
                   </div>
                   <button
@@ -549,18 +685,18 @@ export default function App() {
                       setBagOpen(true);
                     }}
                   >
-                    Add Both Oils to Bag
+                    {t.addBoth}
                   </button>
                 </div>
                 <div className="layer-col">
-                  <h3>02 · Luminous Top Layer</h3>
+                  <h3>{t.layerTopTitle}</h3>
                   <div className="l-list">
                     {LT.map((id) => {
                       const o = OILS.find((x) => x.id === id);
                       if (!o) return null;
                       return (
                         <button key={id} type="button" className={`l-btn ${layerTop === id ? 'active' : ''}`} onClick={() => setLayerTop(id)}>
-                          <span>{o.name}</span><small className="tab">{fmtTaka(TIER[o.tier][size])}</small>
+                          <span>{o.name}</span><small className="tab">{fmtTaka(TIER[o.tier][size], lang)}</small>
                         </button>
                       );
                     })}
@@ -575,11 +711,11 @@ export default function App() {
         <section className="light" id="sillage">
           <div className="wrap">
             <div className="s-head">
-              <div className="s-head__l"><span className="eyebrow eyebrow--dark">Sillage &amp; Longevity Study</span><h2 className="h2">Slide the clock. Watch <em>pure oil</em> endure.</h2></div>
+              <div className="s-head__l"><span className="eyebrow eyebrow--dark">{t.silKick}</span><h2 className="h2">{t.silH1} <em>{t.silH2}</em> {t.silH3}</h2></div>
               <div className="legend">
-                <span><i style={{ background: '#b9872a' }} />Sharifi Pure Oil</span>
-                <span><i style={{ background: '#5c6460' }} />Alcohol Spray EDP</span>
-                <span><i style={{ background: '#c4b6a0' }} />Cheap Combo Oil</span>
+                <span><i style={{ background: '#b9872a' }} />{t.leg1}</span>
+                <span><i style={{ background: '#5c6460' }} />{t.leg2}</span>
+                <span><i style={{ background: '#c4b6a0' }} />{t.leg3}</span>
               </div>
             </div>
             <div className="curve-box">
@@ -605,33 +741,33 @@ export default function App() {
                 <text x="895" y="236" fill="#464e4a" fontSize="12" fontFamily="Georgia,serif">11 PM+</text>
               </svg>
               <div className="scrub">
-                <small>Slide Clock</small>
+                <small>{t.slideClock}</small>
                 <input type="range" min={0} max={100} value={scrub} onChange={(e) => setScrub(+e.target.value)} aria-label="Time slider" />
                 <small className="tab">{`${h12}:${mm} ${ap}`}</small>
               </div>
               <div className="c-read">
-                <div><small>Active Layer</small><strong>{pct < 0.18 ? 'Top Notes' : pct < 0.55 ? 'Heart Notes' : 'Base Dry-Down'}</strong></div>
-                <div><small>Sharifi Pure Oil</small><strong className="tab">{shP}%</strong></div>
-                <div><small>Alcohol Spray EDP</small><strong className="tab">{edpP > 12 ? `${edpP}%` : edpP > 0 ? 'Faint' : '0%'}</strong></div>
-                <div><small>Cheap Combos</small><strong className="tab">{chP > 0 ? `${chP}%` : 'Gone'}</strong></div>
+                <div><small>{t.activeLayer}</small><strong>{pct < 0.18 ? t.topNotes : pct < 0.55 ? t.heartNotes : t.baseDry}</strong></div>
+                <div><small>{t.leg1}</small><strong className="tab">{shP}%</strong></div>
+                <div><small>{t.leg2}</small><strong className="tab">{edpP > 12 ? `${edpP}%` : edpP > 0 ? t.faint : '0%'}</strong></div>
+                <div><small>{t.leg3}</small><strong className="tab">{chP > 0 ? `${chP}%` : t.gone}</strong></div>
               </div>
             </div>
 
             <div className="rit-grid">
               <div>
-                <span className="eyebrow eyebrow--dark">The Ritual of Two Drops</span>
-                <h2 className="h2" style={{ margin: '.75rem 0 1.4rem' }}>How to wear pure oil <em>properly.</em></h2>
+                <span className="eyebrow eyebrow--dark">{t.ritKick}</span>
+                <h2 className="h2" style={{ margin: '.75rem 0 1.4rem' }}>{t.ritH1} <em>{t.ritH2}</em></h2>
                 <div>
-                  {RITUAL_STEPS.map((st, idx) => (
+                  {RITUAL_STEPS[lang].map((st, idx) => (
                     <div key={st.num} className={`r-step ${ritStep === idx ? 'active' : ''}`} onClick={() => setRitStep(idx)}>
                       <b>{st.num}</b>
-                      <div><h4>{st.title}</h4><p>{st.desc}</p></div>
+                      <div><h3>{st.title}</h3><p>{st.desc}</p></div>
                     </div>
                   ))}
                 </div>
               </div>
               <div className="rit-art">
-                <svg viewBox="0 0 260 220" width="230" style={{ margin: '0 auto' }} fill="none">
+                <svg viewBox="0 0 260 220" width="230" style={{ margin: '0 auto' }} fill="none" aria-hidden="true">
                   <circle cx="130" cy="110" r="90" stroke="rgba(216,176,91,.2)" strokeDasharray="4 6" />
                   <path d="M130 34c-18 0-32 16-32 36 0 16 8 30 20 36l-6 18c-34 8-54 34-54 66h144c0-32-20-58-54-66l-6-18c12-6 20-20 20-36 0-20-14-36-32-36Z" stroke="rgba(247,241,229,.4)" strokeWidth="1.5" />
                   <circle cx="68" cy="176" r="10" fill="#f7df9f" opacity={activeRit.p[0]} />
@@ -652,19 +788,19 @@ export default function App() {
         <section className="em-band" id="collection">
           <div className="wrap">
             <div className="s-head">
-              <div className="s-head__l"><span className="eyebrow">Complete Apothecary</span><h2 className="h2">All 34 pure <em>oils.</em></h2></div>
-              <p className="s-head__r">Filter by family, save favorites with ♥, or switch bottle volume globally across every price.</p>
+              <div className="s-head__l"><span className="eyebrow">{t.colKick}</span><h2 className="h2">{t.colH1} <em>{t.colH2}</em></h2></div>
+              <p className="s-head__r">{t.colSub}</p>
             </div>
             <div className="g-bar">
               <div className="tabs">
                 {([
-                  ['all', 'All 34'],
-                  ['oud', 'Royal Oud'],
-                  ['warm', 'Warm & Spiced'],
-                  ['fresh', 'Fresh & Citrus'],
-                  ['floral', 'Floral & Sweet'],
-                  ['prayer', 'Prayer & Musk'],
-                  ['favs', 'Saved ♥'],
+                  ['all', t.tabAll],
+                  ['oud', famLabels.oud],
+                  ['warm', famLabels.warm],
+                  ['fresh', famLabels.fresh],
+                  ['floral', famLabels.floral],
+                  ['prayer', famLabels.prayer],
+                  ['favs', t.tabFavs],
                 ] as const).map(([key, label]) => (
                   <button key={key} type="button" className={`t-btn ${family === key ? 'active' : ''}`} onClick={() => setFamily(key)}>
                     {label}
@@ -674,12 +810,12 @@ export default function App() {
               <div className="g-tools">
                 <div className="srch">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search note or oil…" />
+                  <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.searchPh} />
                 </div>
                 <select className="sort-s" value={sort} onChange={(e) => setSort(e.target.value as 'feat' | 'asc' | 'desc')} aria-label="Sort">
-                  <option value="feat">Featured</option>
-                  <option value="asc">Low → High</option>
-                  <option value="desc">High → Low</option>
+                  <option value="feat">{t.sortFeat}</option>
+                  <option value="asc">{t.sortAsc}</option>
+                  <option value="desc">{t.sortDesc}</option>
                 </select>
                 <div className="sz-sw">
                   {(['3ML', '6ML', '12ML'] as SizeKey[]).map((s) => (
@@ -689,48 +825,50 @@ export default function App() {
               </div>
             </div>
             <div className="cat-meta">
-              <span className="tab">Showing {filteredOils.length} of {OILS.length} pure oils · {size} prices</span>
-              <span>Tap any bottle for 6-axis scent radar</span>
+              <span className="tab">{t.showing} {filteredOils.length} {t.of} {OILS.length} {t.pureOilsPrices} · {size} {t.prices}</span>
+              <span>{t.tapRadar}</span>
             </div>
             <div className="b-grid">
               {filteredOils.length ? (
                 filteredOils.map((o) => (
                   <article key={o.id} className="b-card">
-                    <div className="b-media" onClick={() => openModal(o)}>
-                      <img src={mediaUrl(o.img)} alt={`Sharifi Attar ${o.name}`} />
-                      <span className="b-tag">{FAM[o.family]}</span>
+                    <a href={`/attar/${slugify(o.name)}/`} className="b-media" onClick={(e) => openModal(o, e)}>
+                      <img src={mediaUrl(o.img)} alt={`Sharifi Attar ${o.name} Pure Attar Oil`} loading="lazy" decoding="async" />
+                      <span className="b-tag">{famLabels[o.family]}</span>
                       <button type="button" className={`fav-btn ${favs.includes(o.id) ? 'active' : ''}`} onClick={(e) => toggleFav(o.id, e)} aria-label={`Save ${o.name}`}>♥</button>
-                    </div>
+                    </a>
                     <div className="b-body">
                       <div className="b-top">
-                        <h3 className="b-name" onClick={() => openModal(o)}>{o.name}</h3>
-                        <span className="b-price tab">{fmtTaka(TIER[o.tier][size])}</span>
+                        <h3 className="b-name">
+                          <a href={`/attar/${slugify(o.name)}/`} onClick={(e) => openModal(o, e)}>{o.name}</a>
+                        </h3>
+                        <span className="b-price tab">{fmtTaka(TIER[o.tier][size], lang)}</span>
                       </div>
                       <p className="b-notes">{o.acc}</p>
                       <div className="b-acts">
-                        <button type="button" className="c-add" onClick={() => addBag({ id: o.id, n: o.name, v: size, p: TIER[o.tier][size] })}>Add {size}</button>
-                        <button type="button" className="c-info" onClick={() => openModal(o)}>Radar</button>
+                        <button type="button" className="c-add" onClick={() => addBag({ id: o.id, n: o.name, v: size, p: TIER[o.tier][size] })}>{t.add} {size}</button>
+                        <button type="button" className="c-info" onClick={() => openModal(o)}>{t.radarBtn}</button>
                       </div>
                     </div>
                   </article>
                 ))
               ) : (
                 <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '2.8rem', color: 'var(--ivory-2)' }}>
-                  {family === 'favs' ? 'No saved favorites yet — tap ♥ on any bottle.' : 'No matching oils found.'}
+                  {family === 'favs' ? t.noFavs : t.noMatch}
                 </div>
               )}
             </div>
           </div>
         </section>
 
-        {/* 8. SIGNATURE CRYSTAL VESSELS */}
+        {/* 8. ACTUAL POCKET ROLL-ON VESSELS */}
         <section className="noir-band" id="sizes">
           <div className="wrap sz-grid">
             <div className="vial-stage framed">
               {(['3ML', '6ML', '12ML'] as SizeKey[]).map((s) => (
                 <button key={s} type="button" className={`vial ${size === s ? 'active' : ''}`} data-psz={s} onClick={() => selectSize(s, true)}>
                   <div className={`vial-crop vial-crop--${s.replace('ML', '')} vial-crop--solo`}>
-                    <img src={VESSEL_IMAGES[s]} alt={`${s} Dome Bottle`} />
+                    <img src={VESSEL_IMAGES[s]} alt={`${s} Pocket Roll-On Dome Bottle`} loading="lazy" decoding="async" />
                   </div>
                   <span>{s}</span>
                   <small>{s === '3ML' ? 'Emerald' : s === '6ML' ? 'Amethyst' : 'Crimson'}</small>
@@ -738,14 +876,17 @@ export default function App() {
               ))}
             </div>
             <div>
-              <span className="eyebrow">Signature Crystal Vessels</span>
-              <h2 className="h2" style={{ marginTop: '.8rem' }}>Three jewels. <em>Zero dilution.</em></h2>
-              <p className="lead" style={{ marginTop: '.95rem', color: 'var(--ivory-2)' }}>Because pure oil needs only two drops a day, even the 12ML collector’s bottle lasts months.</p>
-              <div style={{ marginTop: '1.7rem' }}>
+              <span className="eyebrow">{t.szKick}</span>
+              <h2 className="h2" style={{ marginTop: '.8rem' }}>{t.szH1} <em>{t.szH2}</em></h2>
+              <p className="lead" style={{ marginTop: '.95rem', color: 'var(--ivory-2)' }}>{t.szLead}</p>
+              <div className="vessel-note">
+                <strong>{t.szNoteTitle}</strong> {t.szNoteBody}
+              </div>
+              <div style={{ marginTop: '1.45rem' }}>
                 {([
-                  { s: '3ML' as SizeKey, c: '#1c8a53', t: 'Emerald Dome · ~20 Days Wear', d: 'Pocket discovery size · ideal for trying & travel.', p: '৳299 – ৳599' },
-                  { s: '6ML' as SizeKey, c: '#9a36a8', t: 'Amethyst Dome · ~45 Days Wear', d: 'Balanced daily vessel for office & Jummah.', p: '৳499 – ৳999' },
-                  { s: '12ML' as SizeKey, c: '#b3252a', t: 'Crimson Dome · ~100 Days Wear', d: 'Collector’s tola bottle · best value per drop.', p: '৳899 – ৳1,800' },
+                  { s: '3ML' as SizeKey, c: '#1c8a53', t: t.v3title, d: t.v3desc, p: `${fmtTaka(299, lang)} - ${fmtTaka(599, lang)}` },
+                  { s: '6ML' as SizeKey, c: '#9a36a8', t: t.v6title, d: t.v6desc, p: `${fmtTaka(499, lang)} - ${fmtTaka(999, lang)}` },
+                  { s: '12ML' as SizeKey, c: '#b3252a', t: t.v12title, d: t.v12desc, p: `${fmtTaka(899, lang)} - ${fmtTaka(1800, lang)}` },
                 ]).map((row) => (
                   <button key={row.s} type="button" className={`sz-btn ${size === row.s ? 'active' : ''}`} onClick={() => selectSize(row.s, true)}>
                     <span className="sz-btn__ml">{row.s}</span>
@@ -754,7 +895,7 @@ export default function App() {
                   </button>
                 ))}
               </div>
-              <div className="cpd-card"><small>Cost Per Day · {size} Pure Oil</small><strong className="tab">{CPD[size]}</strong></div>
+              <div className="cpd-card"><small>{t.cpdLabel} · {size} {t.pureOil}</small><strong className="tab">{CPD[lang][size]}</strong></div>
             </div>
           </div>
         </section>
@@ -763,15 +904,15 @@ export default function App() {
         <section className="em-band" id="gifts">
           <div className="wrap">
             <div className="gf-hero">
-              <div className="gf-hero__m framed"><img src={mediaUrl('585f1520-ba1f-457d-8a57-8d84fff0033c.webp')} alt="All-Rounder Discovery Pack" /></div>
+              <div className="gf-hero__m framed"><img src={mediaUrl('585f1520-ba1f-457d-8a57-8d84fff0033c.webp')} alt="All-Rounder Discovery Pack" loading="lazy" decoding="async" /></div>
               <div>
-                <span className="eyebrow">Curated Coffrets &amp; Duos</span>
+                <span className="eyebrow">{t.gfKick}</span>
                 <h2 className="h2" style={{ marginTop: '.8rem' }}>All-Rounder <em className="foil">Discovery Pack</em></h2>
-                <p className="lead" style={{ marginTop: '1rem', color: 'var(--ivory-2)' }}>Five best-sellers together in emerald crystal domes — Jannatul Ferdous, Dunhill Desire, Versace Eros, Pacific Chill &amp; Baccarat Rouge (5 × 3ML).</p>
-                <div className="gf-pr"><b className="tab">৳1,499</b><s className="tab">৳1,895</s><span>Save 21%</span></div>
+                <p className="lead" style={{ marginTop: '1rem', color: 'var(--ivory-2)' }}>{t.gfHeroDesc}</p>
+                <div className="gf-pr"><b className="tab">{fmtTaka(1499, lang)}</b><s className="tab">{fmtTaka(1895, lang)}</s><span>{t.save21}</span></div>
                 <div className="hero__ctas" style={{ marginTop: '1.6rem' }}>
-                  <button type="button" className="btn btn--gold" onClick={() => { addBag({ id: 'PP9VZ6TQ', n: 'All-Rounder Discovery Pack', v: '5 × 3ML', p: 1499 }); setBagOpen(true); }}>Add Discovery Pack</button>
-                  <a href={`${SB}PP9VZ6TQ`} target="_blank" rel="noopener noreferrer" className="link-u">Pathao Shop →</a>
+                  <button type="button" className="btn btn--gold" onClick={() => { addBag({ id: 'PP9VZ6TQ', n: 'All-Rounder Discovery Pack', v: '5 × 3ML', p: 1499 }); setBagOpen(true); }}>{t.addDiscovery}</button>
+                  <a href={`${SB}PP9VZ6TQ`} target="_blank" rel="noopener noreferrer" className="link-u">{t.pathaoShop}</a>
                 </div>
               </div>
             </div>
@@ -781,14 +922,16 @@ export default function App() {
                 const v = g.vars[idx];
                 return (
                   <article key={g.id} className="gf-card">
-                    <div className="gf-card__m"><img src={mediaUrl(g.img)} alt={g.name} /><span className="gf-card__b tab">{v.s}</span></div>
+                    <div className="gf-card__m"><img src={mediaUrl(g.img)} alt={g.name} loading="lazy" decoding="async" /><span className="gf-card__b tab">{v.s}</span></div>
                     <div className="gf-card__bd">
                       <span className="gf-card__occ">{g.occ}</span>
-                      <h3>{g.name}</h3>
+                      <h3>
+                        <a href={`/combos/${slugify(g.name)}/`} onClick={(e) => { e.preventDefault(); addBag({ id: g.id, n: g.name, v: v.l, p: v.p }); }}>{g.name}</a>
+                      </h3>
                       <p>{g.inc}</p>
                       <div className="gf-foot">
                         <div className="gf-prow">
-                          <div><span className="now tab">{fmtTaka(v.p)}</span><span className="old tab">{fmtTaka(v.o)}</span></div>
+                          <div><span className="now tab">{fmtTaka(v.p, lang)}</span><span className="old tab">{fmtTaka(v.o, lang)}</span></div>
                           {g.vars.length > 1 ? (
                             <div className="mini-sw">
                               {g.vars.map((vv, vi) => (
@@ -801,17 +944,17 @@ export default function App() {
                             <small style={{ color: 'var(--stone)', fontSize: '.66rem' }}>{v.l}</small>
                           )}
                         </div>
-                        <button type="button" className="c-add" style={{ width: '100%', padding: '.68rem' }} onClick={() => addBag({ id: g.id, n: g.name, v: v.l, p: v.p })}>Add Set to Bag</button>
+                        <button type="button" className="c-add" style={{ width: '100%', padding: '.68rem' }} onClick={() => addBag({ id: g.id, n: g.name, v: v.l, p: v.p })}>{t.addSet}</button>
                       </div>
                     </div>
                   </article>
                 );
               })}
               <article className="gf-card gf-conc">
-                <span className="eyebrow eyebrow--bare">Bespoke Curation</span>
-                <h3 style={{ fontFamily: 'var(--serif)', fontSize: '1.85rem', fontWeight: 400, marginTop: '.6rem' }}>Build Your Own Gift Box</h3>
-                <p style={{ fontSize: '.82rem', color: 'var(--ivory-2)', margin: '.75rem auto 1.4rem', maxWidth: '25ch' }}>Tell our Bashundhara City counter who you're gifting for a tailored 2, 3, or 5-bottle box.</p>
-                <a className="btn btn--gold" href={`https://wa.me/${WA}?text=${encodeURIComponent('Assalamu Alaikum! Please help me curate a custom Sharifi Attar BD gift box.')}`} target="_blank" rel="noopener noreferrer">Chat on WhatsApp →</a>
+                <span className="eyebrow eyebrow--bare">{t.bespokeKick}</span>
+                <h3 style={{ fontFamily: 'var(--serif)', fontSize: '1.85rem', fontWeight: 400, marginTop: '.6rem' }}>{t.bespokeTitle}</h3>
+                <p style={{ fontSize: '.82rem', color: 'var(--ivory-2)', margin: '.75rem auto 1.4rem', maxWidth: '25ch' }}>{t.bespokeDesc}</p>
+                <a className="btn btn--gold" href={`https://wa.me/${WA}?text=${encodeURIComponent('Assalamu Alaikum! Please help me curate a custom Sharifi Attar BD gift box.')}`} target="_blank" rel="noopener noreferrer">{t.chatWa}</a>
               </article>
             </div>
           </div>
@@ -821,12 +964,12 @@ export default function App() {
         <section className="noir-band">
           <div className="wrap">
             <div className="s-head">
-              <div className="s-head__l"><span className="eyebrow">Direct from the Counter</span><h2 className="h2">See &amp; hear from <em>@sharifiattar.</em></h2></div>
-              <a href="https://m.youtube.com/@sharifiattar" target="_blank" rel="noopener noreferrer" className="link-u">Visit YouTube (22 Shorts) →</a>
+              <div className="s-head__l"><span className="eyebrow">{t.shKick}</span><h2 className="h2">{t.shH1} <em>@sharifiattar.</em></h2></div>
+              <a href="https://www.youtube.com/@sharifiattar" target="_blank" rel="noopener noreferrer" className="link-u">{t.shVisit}</a>
             </div>
             <div className="sh-grid">
-              {SHORTS.map((s) => (
-                <article key={s.title} className="sh-card">
+              {SHORTS[lang].map((s) => (
+                <article key={s.href} className="sh-card">
                   <span className="eyebrow eyebrow--bare">{s.kicker}</span>
                   <h3>{s.title}</h3>
                   <p>{s.desc}</p>
@@ -837,31 +980,49 @@ export default function App() {
           </div>
         </section>
 
-        {/* 11. BOUTIQUE & POLICY LEDGER */}
+        {/* 11. BUYER FAQ (Bilingual + Matches FAQPage Schema) */}
+        <section className="em-band" id="faq">
+          <div className="wrap">
+            <div className="s-head">
+              <div className="s-head__l"><span className="eyebrow">{t.faqKick}</span><h2 className="h2">{t.faqH1} <em>{t.faqH2}</em></h2></div>
+              <p className="s-head__r">{t.faqSub}</p>
+            </div>
+            <div className="faq-grid">
+              {FAQ_ITEMS[lang].map((item, idx) => (
+                <details key={idx} className="faq-item" open={idx < 2}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 12. BOUTIQUE & POLICY LEDGER */}
         <section className="light" id="boutique">
           <div className="wrap bq-grid">
             <div>
-              <span className="eyebrow eyebrow--dark">Visit or Order Nationwide</span>
-              <h2 className="h2" style={{ marginTop: '.8rem', color: 'var(--ink)' }}>Smell it on skin before <em>you commit.</em></h2>
+              <span className="eyebrow eyebrow--dark">{t.bqKick}</span>
+              <h2 className="h2" style={{ marginTop: '.8rem', color: 'var(--ink)' }}>{t.bqH1} <em>{t.bqH2}</em></h2>
               <p className="bq-addr">Bashundhara City Shopping Complex<br />Level 1, Block C, Shop 95<br />Panthapath, Dhaka 1215</p>
               <dl className="i-rows">
-                <div className="i-row"><dt>Shop Hours</dt><dd>10:00 AM – 8:00 PM daily<span>Closed Tuesday · Online orders open 24/7</span></dd></div>
-                <div className="i-row"><dt>Delivery &amp; COD</dt><dd>Inside Dhaka ৳60 · Outside Dhaka ৳120<span>2 days inside Dhaka · 3 days nationwide</span></dd></div>
-                <div className="i-row"><dt>Direct Hotline</dt><dd><a href="tel:01620413401" style={{ fontWeight: 700 }}>+880 1620-413401</a><span>Call or WhatsApp for scent matching</span></dd></div>
+                <div className="i-row"><dt>{t.hoursLabel}</dt><dd>{t.hoursVal}<span>{t.hoursSub}</span></dd></div>
+                <div className="i-row"><dt>{t.delivLabel}</dt><dd>{t.delivVal}<span>{t.delivSub}</span></dd></div>
+                <div className="i-row"><dt>{t.hotlineLabel}</dt><dd><a href="tel:01620413401" style={{ fontWeight: 700 }}>+880 1620-413401</a><span>{t.hotlineSub}</span></dd></div>
               </dl>
               <div style={{ marginTop: '1.75rem', display: 'flex', flexWrap: 'wrap', gap: '.8rem' }}>
-                <a href={`https://wa.me/${WA}`} target="_blank" rel="noopener noreferrer" className="btn btn--em">WhatsApp Concierge</a>
-                <a href="https://sharifiattar.pathao.shop" target="_blank" rel="noopener noreferrer" className="btn btn--ghost-dk">Visit Pathao Shop</a>
+                <a href={`https://wa.me/${WA}`} target="_blank" rel="noopener noreferrer" className="btn btn--em">{t.waConcierge}</a>
+                <a href="https://sharifiattar.pathao.shop" target="_blank" rel="noopener noreferrer" className="btn btn--ghost-dk">{t.visitPathao}</a>
               </div>
             </div>
             <aside className="pol-box framed">
-              <span className="eyebrow eyebrow--bare">Buy With Confidence</span>
-              <h3>Simple, fair guarantees.</h3>
+              <span className="eyebrow eyebrow--bare">{t.polKick}</span>
+              <h3>{t.polTitle}</h3>
               <ul className="pol-list">
-                <li><span className="pol-n">01</span><div><strong>Pay Cash on Delivery</strong>Inspect your parcel on arrival anywhere in Bangladesh — zero advance required.</div></li>
-                <li><span className="pol-n">02</span><div><strong>7-Day Free Replacement</strong>Damaged, broken, leaked, or wrong item replaced free with an unboxing video.</div></li>
-                <li><span className="pol-n">03</span><div><strong>Fast COD Refunds</strong>Eligible refunds sent via bKash, Nagad, or bank transfer in 3–5 working days.</div></li>
-                <li><span className="pol-n">04</span><div><strong>Sealed for Hygiene</strong>Freshly sealed before dispatch. Opened or used oils cannot be returned.</div></li>
+                <li><span className="pol-n">01</span><div><strong>{t.pol1t}</strong>{t.pol1d}</div></li>
+                <li><span className="pol-n">02</span><div><strong>{t.pol2t}</strong>{t.pol2d}</div></li>
+                <li><span className="pol-n">03</span><div><strong>{t.pol3t}</strong>{t.pol3d}</div></li>
+                <li><span className="pol-n">04</span><div><strong>{t.pol4t}</strong>{t.pol4d}</div></li>
               </ul>
             </aside>
           </div>
@@ -875,60 +1036,60 @@ export default function App() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '.85rem' }}>
                 <BrandMark size={46} gradId="shFooter" />
-                <div className="ftr-brand">Sharifi Attar</div>
+                <div className="ftr-brand">Sharifi Attar BD</div>
               </div>
-              <p style={{ marginTop: '.85rem', fontSize: '.85rem', color: 'var(--stone)', maxWidth: '34ch' }}>100% pure, alcohol-free attar oils. Nothing mixed, zero dilution — crafted to endure from dawn to midnight.</p>
+              <p style={{ marginTop: '.85rem', fontSize: '.85rem', color: 'var(--stone)', maxWidth: '34ch' }}>{t.ftrDesc}</p>
             </div>
-            <div className="ftr-col"><h4>Explore</h4><ul><li><a href="#occasions">Occasions</a></li><li><a href="#vault">Royal Vault</a></li><li><a href="#layering">Layering Studio</a></li><li><a href="#collection">All 34 Pure Oils</a></li></ul></div>
-            <div className="ftr-col"><h4>Policies</h4><ul><li><a href="https://sharifiattar.pathao.shop/return-policy" target="_blank" rel="noopener noreferrer">Return Policy (EN / BN)</a></li><li><a href="https://sharifiattar.pathao.shop/refund-policy" target="_blank" rel="noopener noreferrer">Refund Policy (EN / BN)</a></li><li><a href="https://sharifiattar.pathao.shop" target="_blank" rel="noopener noreferrer">Pathao Shop Store</a></li></ul></div>
-            <div className="ftr-col"><h4>Connect</h4><ul><li><a href={`https://wa.me/${WA}`} target="_blank" rel="noopener noreferrer">WhatsApp · 01620413401</a></li><li><a href="https://facebook.com/sharifiattar" target="_blank" rel="noopener noreferrer">Facebook · @sharifiattar</a></li><li><a href="https://instagram.com/sharifiattar" target="_blank" rel="noopener noreferrer">Instagram · @sharifiattar</a></li><li><a href="https://m.youtube.com/@sharifiattar" target="_blank" rel="noopener noreferrer">YouTube · @sharifiattar</a></li></ul></div>
+            <div className="ftr-col"><h4>{t.ftrExplore}</h4><ul><li><a href="#occasions">{t.navOcc}</a></li><li><a href="#vault">{t.navVault}</a></li><li><a href="#layering">{t.navLayer}</a></li><li><a href="#collection">{t.navCol}</a></li><li><a href="#faq">{t.navFaq}</a></li></ul></div>
+            <div className="ftr-col"><h4>{t.ftrPolicies}</h4><ul><li><a href="https://sharifiattar.pathao.shop/return-policy" target="_blank" rel="noopener noreferrer">Return Policy (EN / BN)</a></li><li><a href="https://sharifiattar.pathao.shop/refund-policy" target="_blank" rel="noopener noreferrer">Refund Policy (EN / BN)</a></li><li><a href="https://sharifiattar.pathao.shop" target="_blank" rel="noopener noreferrer">Pathao Shop Store</a></li></ul></div>
+            <div className="ftr-col"><h4>{t.ftrConnect}</h4><ul><li><a href={`https://wa.me/${WA}`} target="_blank" rel="noopener noreferrer">WhatsApp · 01620413401</a></li><li><a href="https://facebook.com/sharifiattar" target="_blank" rel="noopener noreferrer">Facebook · @sharifiattar</a></li><li><a href="https://instagram.com/sharifiattar" target="_blank" rel="noopener noreferrer">Instagram · @sharifiattar</a></li><li><a href="https://www.youtube.com/@sharifiattar" target="_blank" rel="noopener noreferrer">YouTube · @sharifiattar</a></li></ul></div>
           </div>
-          <div className="ftr-bot"><span>© 2026 Sharifi Attar BD. All rights reserved.</span><span>Bashundhara City L1, Block C, Shop 95 · Panthapath, Dhaka 1215</span></div>
+          <div className="ftr-bot"><span>{t.ftrRights}</span><span>Bashundhara City L1, Block C, Shop 95 · Panthapath, Dhaka 1215</span></div>
         </div>
       </footer>
 
       <div className="mob-bar">
-        <div><span style={{ fontSize: '.76rem', color: 'var(--ivory-2)' }}>{bagCount} item{bagCount === 1 ? '' : 's'}</span><strong className="tab">{fmtTaka(bagTotal)}</strong></div>
-        <button type="button" className="btn btn--gold" onClick={() => setBagOpen(true)} style={{ padding: '.6rem 1.2rem' }}>View Bag</button>
+        <div><span style={{ fontSize: '.76rem', color: 'var(--ivory-2)' }}>{bagCount} {bagCount === 1 ? t.item : t.items}</span><strong className="tab">{fmtTaka(bagTotal, lang)}</strong></div>
+        <button type="button" className="btn btn--gold" onClick={() => setBagOpen(true)} style={{ padding: '.6rem 1.2rem' }}>{t.viewBag}</button>
       </div>
 
       {(bagOpen || cmdOpen || mobOpen || !!modalOil) && (
-        <div className="backdrop open" onClick={() => { setBagOpen(false); setCmdOpen(false); setMobOpen(false); setModalOil(null); }} />
+        <div className="backdrop open" onClick={() => { setBagOpen(false); setCmdOpen(false); setMobOpen(false); closeModal(); }} />
       )}
 
       {/* Command Search Palette */}
       <div className={`cmd-wrap ${cmdOpen ? 'open' : ''}`}>
-        <input ref={cmdInputRef} className="cmd-in" type="search" value={cmdQuery} onChange={(e) => setCmdQuery(e.target.value)} placeholder="Search any attar, note, or mood… (Esc to close)" autoComplete="off" />
+        <input ref={cmdInputRef} className="cmd-in" type="search" value={cmdQuery} onChange={(e) => setCmdQuery(e.target.value)} placeholder={t.cmdPh} autoComplete="off" />
         <div className="cmd-list">
           {cmdMatches.length ? cmdMatches.map((o) => (
             <button key={o.id} type="button" className="cmd-it" onClick={() => openModal(o)}>
-              <div><strong>{o.name}</strong><small>{FAM[o.family]} · {o.acc}</small></div>
-              <b className="tab">{fmtTaka(TIER[o.tier][size])}</b>
+              <div><strong>{o.name}</strong><small>{famLabels[o.family]} · {o.acc}</small></div>
+              <b className="tab">{fmtTaka(TIER[o.tier][size], lang)}</b>
             </button>
-          )) : <div style={{ padding: '1.2rem', textAlign: 'center', color: 'var(--stone)' }}>No matching oils.</div>}
+          )) : <div style={{ padding: '1.2rem', textAlign: 'center', color: 'var(--stone)' }}>{t.noMatch}</div>}
         </div>
       </div>
 
       {/* Order Bag Drawer */}
       <aside className={`drawer ${bagOpen ? 'open' : ''}`}>
-        <div className="drawer__h"><h2>Your Order Bag</h2><button type="button" className="x-btn" onClick={() => setBagOpen(false)}>✕</button></div>
+        <div className="drawer__h"><h2>{t.bagTitle}</h2><button type="button" className="x-btn" onClick={() => setBagOpen(false)} aria-label="Close bag">✕</button></div>
         <div className="drawer__list">
           {!bag.length ? (
             <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--ink-m)' }}>
-              <p style={{ fontFamily: 'var(--serif)', fontSize: '1.4rem', color: 'var(--ink)' }}>Your bag is empty.</p>
-              <span>Try the Dual-Drop Studio or the ৳1,499 Discovery Pack.</span>
+              <p style={{ fontFamily: 'var(--serif)', fontSize: '1.4rem', color: 'var(--ink)' }}>{t.bagEmpty}</p>
+              <span>{t.bagEmptySub}</span>
             </div>
           ) : bag.map((i) => (
             <div key={i.k} className="b-it">
               <div><strong>{i.n}</strong><small>{i.v}</small></div>
-              <b className="tab">{fmtTaka(i.p * i.q)}</b>
+              <b className="tab">{fmtTaka(i.p * i.q, lang)}</b>
               <div className="b-it__c">
                 <div className="qty">
                   <button type="button" onClick={() => setBag((p) => p.map((x) => (x.k === i.k ? { ...x, q: x.q - 1 } : x)).filter((x) => x.q > 0))}>−</button>
                   <span className="tab">{i.q}</span>
                   <button type="button" onClick={() => setBag((p) => p.map((x) => (x.k === i.k ? { ...x, q: x.q + 1 } : x)))}>+</button>
                 </div>
-                <button type="button" onClick={() => setBag((p) => p.filter((x) => x.k !== i.k))} style={{ fontSize: '.68rem', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--ruby)' }}>Remove</button>
+                <button type="button" onClick={() => setBag((p) => p.filter((x) => x.k !== i.k))} style={{ fontSize: '.68rem', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--ruby)' }}>{t.remove}</button>
               </div>
             </div>
           ))}
@@ -936,46 +1097,47 @@ export default function App() {
         {bag.length > 0 && (
           <div className="drawer__f">
             <div className="z-pick">
-              <button type="button" className={`z-btn ${zone === 'dhaka' ? 'active' : ''}`} onClick={() => setZone('dhaka')}>Inside Dhaka · ৳60</button>
-              <button type="button" className={`z-btn ${zone === 'outside' ? 'active' : ''}`} onClick={() => setZone('outside')}>Outside · ৳120</button>
+              <button type="button" className={`z-btn ${zone === 'dhaka' ? 'active' : ''}`} onClick={() => setZone('dhaka')}>{t.dhakaZone}</button>
+              <button type="button" className={`z-btn ${zone === 'outside' ? 'active' : ''}`} onClick={() => setZone('outside')}>{t.outsideZone}</button>
             </div>
-            <div className="s-line"><span>Subtotal</span><span className="tab">{fmtTaka(bagSub)}</span></div>
-            <div className="s-line"><span>Cash on Delivery</span><span className="tab">{`${fmtTaka(ship)} (${zone === 'dhaka' ? '2 days' : '3 days'})`}</span></div>
-            <div className="s-line tot"><span>Total</span><span className="tab">{fmtTaka(bagTotal)}</span></div>
-            <a href={`https://wa.me/${WA}?text=${encodeURIComponent(waMessage)}`} target="_blank" rel="noopener noreferrer" className="btn btn--gold" style={{ width: '100%', marginTop: '1rem' }}>Confirm Order on WhatsApp →</a>
+            <div className="s-line"><span>{t.subtotal}</span><span className="tab">{fmtTaka(bagSub, lang)}</span></div>
+            <div className="s-line"><span>{t.codLabel}</span><span className="tab">{`${fmtTaka(ship, lang)} (${zone === 'dhaka' ? t.days2 : t.days3})`}</span></div>
+            <div className="s-line tot"><span>{t.total}</span><span className="tab">{fmtTaka(bagTotal, lang)}</span></div>
+            <a href={`https://wa.me/${WA}?text=${encodeURIComponent(waMessage)}`} target="_blank" rel="noopener noreferrer" className="btn btn--gold" style={{ width: '100%', marginTop: '1rem' }}>{t.confirmWa}</a>
           </div>
         )}
       </aside>
 
       {/* Bottle Detail Modal */}
       {modalOil && (
-        <div className="modal open">
+        <div className="modal open" role="dialog" aria-modal="true" aria-label={modalOil.name}>
           <div className="m-card">
-            <button type="button" className="x-btn m-x" onClick={() => setModalOil(null)}>✕</button>
+            <button type="button" className="x-btn m-x" onClick={closeModal} aria-label="Close modal">✕</button>
             <div className="m-media"><img src={mediaUrl(modalOil.img)} alt={`Sharifi Attar ${modalOil.name}`} /></div>
             <div className="m-body">
-              <span className="eyebrow eyebrow--bare">{FAM[modalOil.family]} · {modalOil.long}</span>
+              <span className="eyebrow eyebrow--bare">{famLabels[modalOil.family]} · {modalOil.long}</span>
               <h2 className="m-title">{modalOil.name}</h2>
               <p style={{ marginTop: '.35rem', fontFamily: 'var(--serif)', fontStyle: 'italic', fontSize: '1.05rem', color: 'var(--ivory-2)' }}>{modalOil.acc}</p>
               <div className="m-mid">
                 <div className="pyr">
-                  <div className="ac"><span>Top · Opening</span><strong>{modalOil.top}</strong></div>
-                  <div className="ac"><span>Heart · Core</span><strong>{modalOil.heart}</strong></div>
-                  <div className="ac"><span>Base · Dry-Down</span><strong>{modalOil.base}</strong></div>
+                  <div className="ac"><span>{t.topOpening}</span><strong>{modalOil.top}</strong></div>
+                  <div className="ac"><span>{t.heartCore}</span><strong>{modalOil.heart}</strong></div>
+                  <div className="ac"><span>{t.baseDrydown}</span><strong>{modalOil.base}</strong></div>
                 </div>
-                <RadarChart values={modalOil.r} size={156} />
+                <RadarChart values={modalOil.r} size={156} lang={lang} />
               </div>
+              <div className="m-vessel-note">{t.modalBottleNote}</div>
               <div className="m-sz">
                 <div className="m-sz-b">
                   {(['3ML', '6ML', '12ML'] as SizeKey[]).map((s) => (
                     <button key={s} type="button" className={modalSize === s ? 'active' : ''} onClick={() => setModalSize(s)}>{s}</button>
                   ))}
                 </div>
-                <div className="m-p tab">{fmtTaka(TIER[modalOil.tier][modalSize])}</div>
+                <div className="m-p tab">{fmtTaka(TIER[modalOil.tier][modalSize], lang)}</div>
               </div>
               <div style={{ marginTop: 'auto', paddingTop: '1.15rem', display: 'flex', gap: '.55rem', flexWrap: 'wrap' }}>
-                <button type="button" className="btn btn--gold" style={{ flex: 1 }} onClick={() => { addBag({ id: modalOil.id, n: modalOil.name, v: modalSize, p: TIER[modalOil.tier][modalSize] }); setModalOil(null); setBagOpen(true); }}>Add to Bag</button>
-                <a href={`${SB}${modalOil.id}`} target="_blank" rel="noopener noreferrer" className="btn btn--ghost-dk" style={{ color: 'var(--ivory-2)', borderColor: 'rgba(247,241,229,.22)' }}>Pathao Shop →</a>
+                <button type="button" className="btn btn--gold" style={{ flex: 1 }} onClick={() => { addBag({ id: modalOil.id, n: modalOil.name, v: modalSize, p: TIER[modalOil.tier][modalSize] }); closeModal(); setBagOpen(true); }}>{t.addToBag}</button>
+                <a href={`${SB}${modalOil.id}`} target="_blank" rel="noopener noreferrer" className="btn btn--ghost-dk" style={{ color: 'var(--ivory-2)', borderColor: 'rgba(247,241,229,.22)' }}>{t.pathaoShop}</a>
               </div>
             </div>
           </div>
