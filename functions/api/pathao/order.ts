@@ -1,6 +1,6 @@
-import { GIFTS, OILS, oilPrice, type SizeKey } from '../../../src/data/catalog';
+import { GIFTS, OILS, oilPrice, type SizeKey } from '../../../src/data/catalog'; import { sendReceipt } from './_receipt';
 
-interface Env { PATHAO_COMMERCE_TOKEN?: string; PATHAO_WAREHOUSE_ID?: string }
+interface Env { PATHAO_COMMERCE_TOKEN?: string; PATHAO_WAREHOUSE_ID?: string; ZOHO_SMTP_USER?: string; ZOHO_SMTP_PASSWORD?: string }
 type Node = Record<string, unknown>;
 const BASE = 'https://commerce-api.pathao.com';
 const SIZES: SizeKey[] = ['3ML', '6ML', '12ML'];
@@ -57,7 +57,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   try { body = (await request.json()) as Node; } catch { return fail('Invalid order. Please try WhatsApp.'); }
   const name = str(body.name, 80);
   const address = str(body.address, 250);
-  const note = str(body.note, 250);
+  const note = str(body.note, 250); const email = str(body.email, 254).toLowerCase();
   const cityId = num(body.cityId); const zoneId = num(body.zoneId); const areaId = num(body.areaId);
   const idempotencyKey = str(body.idempotencyKey, 60).replace(/[^A-Za-z0-9_-]/g, '');
   let phone = str(body.phone, 20).replace(/[^0-9+]/g, '');
@@ -65,7 +65,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (phone.startsWith('880')) phone = `0${phone.slice(3)}`;
   if (name.length < 3) return fail('Please enter your full name.');
   if (!/^01[3-9][0-9]{8}$/.test(phone)) return fail('Please enter a valid Bangladeshi mobile number.');
-  if (address.length < 10) return fail('Please enter your full delivery address.');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please fix the email address, or remove it to continue without a receipt.'); if (address.length < 10) return fail('Please enter your full delivery address.');
   if (!cityId || !zoneId || !areaId) return fail('Please select district, zone and area.');
   if (idempotencyKey.length < 12) return fail('Please refresh and try again.');
   const items = arr(body.items).slice(0, 20).map((i) => ({ id: str(i.id, 30), variant: str(i.variant, 40), quantity: Math.floor(num(i.quantity)) }));
@@ -113,8 +113,8 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     }
     if (!res.ok || !result) return fail('Pathao could not accept the order (' + res.status + (message ? ': ' + message.slice(0, 160) : '') + '). Please send it on WhatsApp instead.');
     const data = (pick(result, ['data', 'order']) as Node | undefined) || result;
-    const orderId = pick(data, ['order_id', 'id', 'consignment_id', 'tracking_id']);
-    return json({ ok: true, orderId: orderId ? String(orderId) : undefined, merchantOrderId: payload.merchant_order_id, total: payload.amount_to_collect, deliveryFee });
+    const orderId = pick(data, ['order_id', 'id']); let consignmentId = pick(data, ['consignment_id', 'tracking_id', 'consignmentId']); if (!consignmentId && orderId) { try { const detail = await pathao(env, '/api/v2/orders/' + orderId); const d = detail.body ? ((pick(detail.body, ['data', 'order']) as Node | undefined) || detail.body) : {}; consignmentId = pick(d, ['consignment_id', 'tracking_id', 'consignmentId']); } catch { /* tracking optional */ } } const trackingUrl = consignmentId ? 'https://merchant.pathao.com/public-tracking?consignment_id=' + encodeURIComponent(String(consignmentId)) : undefined; let emailStatus = email ? 'failed' : 'none'; if (email && env.ZOHO_SMTP_PASSWORD) { try { await sendReceipt(env.ZOHO_SMTP_USER || 'orders@sharifiattar.com', env.ZOHO_SMTP_PASSWORD, { to: email, orderId: orderId ? String(orderId) : undefined, consignmentId: consignmentId ? String(consignmentId) : undefined, merchantOrderId: payload.merchant_order_id, trackingUrl, name, phone, address, cityName, zoneName: String(pick(zone, ['name', 'zone_name']) ?? ''), areaName: String(pick(area, ['name', 'area_name']) ?? ''), lines: valid, subtotal, deliveryFee, total: payload.amount_to_collect, insideDhaka: deliveryFee === 60 }); emailStatus = 'sent'; } catch { emailStatus = 'failed'; } }
+    return json({ ok: true, orderId: orderId ? String(orderId) : undefined, merchantOrderId: payload.merchant_order_id, total: payload.amount_to_collect, deliveryFee, consignmentId: consignmentId ? String(consignmentId) : undefined, trackingUrl, emailStatus });
   } catch {
     return fail('Pathao could not accept the order. Please send it on WhatsApp instead.');
   }
