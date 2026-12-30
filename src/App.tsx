@@ -66,7 +66,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<'feat' | 'asc' | 'desc'>('feat');
   const [size, setSize] = useState<SizeKey>('3ML');
-  const [zone, setZone] = useState<'dhaka' | 'outside'>('dhaka');
+  const [delivery, setDelivery] = useState<{ fee: number | null; city: string }>({ fee: null, city: '' }); const [modalGift, setModalGift] = useState<(typeof GIFTS)[number] | null>(null); const [modalGiftVar, setModalGiftVar] = useState(0);
   const [lang, setLang] = useState<LangKey>(() => {
     try {
       const saved = localStorage.getItem('sh_v5_lang');
@@ -350,15 +350,15 @@ export default function App() {
 
   const bagCount = bag.reduce((s, i) => s + i.q, 0);
   const bagSub = bag.reduce((s, i) => s + i.p * i.q, 0);
-  const ship = zone === 'dhaka' ? 60 : 120;
-  const bagTotal = bag.length ? bagSub + ship : 0;
+  const ship = delivery.fee;
+  const bagTotal = bag.length ? bagSub + (ship || 0) : 0; const bagImg = (id: string) => { const o = OILS.find((x) => x.id === id); if (o) return mediaUrl(o.img); const g = GIFTS.find((x) => x.id === id); if (g) return mediaUrl(g.img); return mediaUrl('585f1520-ba1f-457d-8a57-8d84fff0033c.webp'); };
   const waMessage = [
     'Assalamu Alaikum! Order from Sharifi Attar BD (sharifiattar.com):',
     '',
     ...bag.map((i, x) => `${x + 1}. ${i.n} (${i.v}) × ${i.q} - ${fmtTaka(i.p * i.q)}`),
     '',
     `Subtotal: ${fmtTaka(bagSub)}`,
-    `Delivery (${zone === 'dhaka' ? 'Inside Dhaka' : 'Outside Dhaka'}): ${fmtTaka(ship)}`,
+    ship === null ? 'Delivery: calculated from address' : `Delivery (${delivery.city}): ${fmtTaka(ship)}`,
     `Total (COD): ${fmtTaka(bagTotal)}`,
   ].join('\n');
 
@@ -872,7 +872,7 @@ export default function App() {
                     <img src={VESSEL_IMAGES[s]} alt={`${s} Pocket Roll-On Dome Bottle`} loading="lazy" decoding="async" />
                   </div>
                   <span>{s}</span>
-                  <small>{s === '3ML' ? 'Emerald' : s === '6ML' ? 'Amethyst' : 'Crimson'}</small>
+                  <small>Pocket roll-on</small>
                 </button>
               ))}
             </div>
@@ -889,10 +889,10 @@ export default function App() {
                   { s: '6ML' as SizeKey, c: '#9a36a8', t: t.v6title, d: t.v6desc, p: `${fmtTaka(499, lang)} - ${fmtTaka(999, lang)}` },
                   { s: '12ML' as SizeKey, c: '#b3252a', t: t.v12title, d: t.v12desc, p: `${fmtTaka(899, lang)} - ${fmtTaka(1800, lang)}` },
                 ]).map((row) => (
-                  <button key={row.s} type="button" className={`sz-btn ${size === row.s ? 'active' : ''}`} onClick={() => selectSize(row.s, true)}>
-                    <span className="sz-btn__ml">{row.s}</span>
-                    <div><div className="sz-btn__t"><span className="sz-btn__dot" style={{ background: row.c }} />{row.t}</div><div className="sz-btn__d">{row.d}</div></div>
-                    <span className="sz-btn__p tab">{row.p}</span>
+
+
+
+
                   </button>
                 ))}
               </div>
@@ -905,7 +905,7 @@ export default function App() {
         <section className="em-band" id="gifts">
           <div className="wrap">
             <div className="gf-hero">
-              <div className="gf-hero__m framed"><img src={mediaUrl('585f1520-ba1f-457d-8a57-8d84fff0033c.webp')} alt="All-Rounder Discovery Pack" loading="lazy" decoding="async" /></div>
+              <div className="gf-hero__m framed" role="button" tabIndex={0} onClick={() => { setModalGift({ id: 'PP9VZ6TQ', name: 'All-Rounder Discovery Pack', img: '585f1520-ba1f-457d-8a57-8d84fff0033c.webp', occ: 'Discovery', inc: t.gfHeroDesc, vars: [{ l: '5 × 3ML', p: 1499, o: 1895, s: '' }] }); setModalGiftVar(0); }}><img src={mediaUrl('585f1520-ba1f-457d-8a57-8d84fff0033c.webp')} alt="All-Rounder Discovery Pack" loading="lazy" decoding="async" /></div>
               <div>
                 <span className="eyebrow">{t.gfKick}</span>
                 <h2 className="h2" style={{ marginTop: '.8rem' }}>All-Rounder <em className="foil">Discovery Pack</em></h2>
@@ -923,11 +923,11 @@ export default function App() {
                 const v = g.vars[idx];
                 return (
                   <article key={g.id} className="gf-card">
-                    <div className="gf-card__m"><img src={mediaUrl(g.img)} alt={g.name} loading="lazy" decoding="async" /><span className="gf-card__b tab">{v.s}</span></div>
+                    <div className="gf-card__m" role="button" tabIndex={0} onClick={() => { setModalGift(g); setModalGiftVar(idx); }}><img src={mediaUrl(g.img)} alt={g.name} loading="lazy" decoding="async" /><span className="gf-card__b tab">{v.s}</span></div>
                     <div className="gf-card__bd">
                       <span className="gf-card__occ">{g.occ}</span>
                       <h3>
-                        <a href={`/combos/${slugify(g.name)}/`} onClick={(e) => { e.preventDefault(); addBag({ id: g.id, n: g.name, v: v.l, p: v.p }); }}>{g.name}</a>
+                        <a href={`/combos/${slugify(g.name)}/`} onClick={(e) => { e.preventDefault(); setModalGift(g); setModalGiftVar(idx); }}>{g.name}</a>
                       </h3>
                       <p>{g.inc}</p>
                       <div className="gf-foot">
@@ -1081,7 +1081,7 @@ export default function App() {
               <span>{t.bagEmptySub}</span>
             </div>
           ) : bag.map((i) => (
-            <div key={i.k} className="b-it">
+            <div key={i.k} className="b-it"><img className="b-it__img" src={bagImg(i.id)} alt={i.n} loading="lazy" />
               <div><strong>{i.n}</strong><small>{i.v}</small></div>
               <b className="tab">{fmtTaka(i.p * i.q, lang)}</b>
               <div className="b-it__c">
@@ -1096,22 +1096,22 @@ export default function App() {
           ))}
         </div>
         {bag.length > 0 && (
-          <div className="drawer__f">
-            <div className="z-pick">
-              <button type="button" className={`z-btn ${zone === 'dhaka' ? 'active' : ''}`} onClick={() => setZone('dhaka')}>{t.dhakaZone}</button>
-              <button type="button" className={`z-btn ${zone === 'outside' ? 'active' : ''}`} onClick={() => setZone('outside')}>{t.outsideZone}</button>
+          <div className="drawer__f"><div>
+
+
+
             </div>
             <div className="s-line"><span>{t.subtotal}</span><span className="tab">{fmtTaka(bagSub, lang)}</span></div>
-            <div className="s-line"><span>{t.codLabel}</span><span className="tab">{`${fmtTaka(ship, lang)} (${zone === 'dhaka' ? t.days2 : t.days3})`}</span></div>
-            <div className="s-line tot"><span>{t.total}</span><span className="tab">{fmtTaka(bagTotal, lang)}</span></div><CodForm bag={bag} waMessage={waMessage} onZone={setZone} onSuccess={() => toast('Order placed')} />
-            <a href={`https://wa.me/${WA}?text=${encodeURIComponent(waMessage)}`} target="_blank" rel="noopener noreferrer" className="btn btn--gold" style={{ width: '100%', marginTop: '1rem' }}>{t.confirmWa}</a>
+<div className="s-line"><span>Delivery</span><span className="tab">{ship === null ? 'Calculated from address' : fmtTaka(ship, lang) + ' (' + delivery.city + ')'}</span></div>
+            <CodForm bag={bag} waMessage={waMessage} subtotal={bagSub} onDelivery={(fee, city) => setDelivery({ fee, city })} onSuccess={() => toast('Order placed')} /><div className="s-line tot" style={{ display: 'none' }}><span>{t.total}</span><span className="tab">{fmtTaka(bagTotal, lang)}</span></div><CodForm bag={bag} waMessage={waMessage} subtotal={bagSub} onDelivery={(fee, city) => setDelivery({ fee, city })} onSuccess={() => toast('Order placed')} />
+
           </div>
         )}
       </aside>
 
       {/* Bottle Detail Modal */}
       {modalOil && (
-        <div className="modal open" role="dialog" aria-modal="true" aria-label={modalOil.name}>
+        <div className="modal open" role="dialog" aria-modal="true" aria-label={modalOil.name} onClick={(e) => { if (e.target === e.currentTarget) closeModal(); setModalGift(null); }}>
           <div className="m-card">
             <button type="button" className="x-btn m-x" onClick={closeModal} aria-label="Close modal">✕</button>
             <div className="m-media"><img src={mediaUrl(modalOil.img)} alt={`Sharifi Attar ${modalOil.name}`} /></div>
@@ -1145,7 +1145,7 @@ export default function App() {
         </div>
       )}
 
-      <div className={`toast ${toastMsg ? 'show' : ''}`} role="status" aria-live="polite">{toastMsg}</div>
+      {modalGift && (<div className="modal open" role="dialog" aria-modal="true" aria-label={modalGift.name} onClick={(e) => { if (e.target === e.currentTarget) setModalGift(null); }}><div className="m-card"><button type="button" className="x-btn m-x" onClick={() => setModalGift(null)} aria-label="Close modal">✕</button><div className="m-media"><img src={mediaUrl(modalGift.img)} alt={modalGift.name} /></div><div className="m-body"><span className="eyebrow eyebrow--bare">{modalGift.occ} · Combo Pack</span><h2 className="m-title">{modalGift.name}</h2><p style={{ marginTop: '.6rem', lineHeight: 1.6 }}>{modalGift.inc}</p><div className="m-sz"><div className="m-sz-b">{modalGift.vars.map((vv, vi) => (<button key={vv.l} type="button" className={vi === modalGiftVar ? 'active' : ''} onClick={() => setModalGiftVar(vi)}>{vv.l}</button>))}</div><div className="m-p tab">{fmtTaka(modalGift.vars[modalGiftVar].p, lang)} <s style={{ fontSize: '.8rem', opacity: .6 }}>{fmtTaka(modalGift.vars[modalGiftVar].o, lang)}</s></div></div><div style={{ marginTop: 'auto', paddingTop: '1.15rem', display: 'flex', gap: '.55rem', flexWrap: 'wrap' }}><button type="button" className="btn btn--gold" style={{ flex: 1 }} onClick={() => { addBag({ id: modalGift.id, n: modalGift.name, v: modalGift.vars[modalGiftVar].l, p: modalGift.vars[modalGiftVar].p }); setModalGift(null); setBagOpen(true); }}>Add to Bag</button><a className="btn" style={{ background: '#25d366', color: '#fff' }} target="_blank" rel="noopener noreferrer" href={`https://wa.me/${WA}?text=${encodeURIComponent('Assalamu Alaikum! I want to order ' + modalGift.name + ' (' + modalGift.vars[modalGiftVar].l + ') - ' + fmtTaka(modalGift.vars[modalGiftVar].p))}`}>WhatsApp Order</a><a className="btn" target="_blank" rel="noopener noreferrer" href={`${SB}${modalGift.id}`}>Pathao Shop</a></div></div></div></div>)} <div className={`toast ${toastMsg ? 'show' : ''}`} role="status" aria-live="polite">{toastMsg}</div>
     </>
   );
 }
