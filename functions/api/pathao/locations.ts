@@ -34,7 +34,7 @@ function city(c: Node) {
 export const onRequestGet = async ({ env }: { env: Env }): Promise<Response> => {
   if (!env.PATHAO_COMMERCE_TOKEN) return json({ ok: false, error: 'Pathao ordering is not configured yet. Please order on WhatsApp.' }, 503);
   try {
-    const res = await fetch(`${BASE}/api/v1/coverage/cities`, {
+    const res = await fetch(`${BASE}/api/v2/coverage-cities`, {
       headers: { authorization: `Bearer ${env.PATHAO_COMMERCE_TOKEN}`, accept: 'application/json' },
     });
     const body = (await res.json().catch(() => null)) as Node | null;
