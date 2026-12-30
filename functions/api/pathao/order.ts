@@ -21,13 +21,13 @@ function resolveLine(item: Item): Line | null {
   if (oil && SIZES.includes(item.variant as SizeKey)) {
     return { name: `${oil.name} Attar Oil ${item.variant}`, price: oilPrice(oil, item.variant as SizeKey), quantity: item.quantity, hashId: oil.id, variantLabel: item.variant, weight: 0.5 };
   }
-  } if (item.id === 'PP9VZ6TQ') return { name: 'All-Rounder Discovery Pack', price: 1499, quantity: item.quantity, hashId: item.id, variantLabel: item.variant, weight: 0.3 };
+  if (item.id === 'PP9VZ6TQ') return { name: 'All-Rounder Discovery Pack', price: 1499, quantity: item.quantity, hashId: item.id, variantLabel: item.variant, weight: 0.3 };
   const gift = GIFTS.find((g) => g.id === item.id);
   if (gift) {
     const v = gift.vars.find((x) => norm(x.l) === norm(item.variant)) || (gift.vars.length === 1 ? gift.vars[0] : undefined);
     if (v) return { name: `${gift.name} ${v.l}`, price: v.p, quantity: item.quantity, hashId: gift.id, variantLabel: v.l, weight: 0.3 };
   }
-  } return null; }
+  return null;
 }
 
 async function pathao(env: Env, path: string, init: RequestInit = {}) {
