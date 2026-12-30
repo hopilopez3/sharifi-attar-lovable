@@ -75,7 +75,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   const valid = lines as Line[];
   try {
     const cov = await pathao(env, '/api/v1/coverage/cities');
-    const cities = cov.body ? arr(pick(cov.body, ['data', 'cities', 'items'])) : [];
+    const covNested = cov.body ? ((pick(cov.body, ['data']) as Node | undefined) || {}) : {}; const cities = cov.body ? (arr(pick(cov.body, ['cities', 'items'])).length ? arr(pick(cov.body, ['cities', 'items'])) : arr(pick(covNested, ['cities', 'items', 'data'])).length ? arr(pick(covNested, ['cities', 'items', 'data'])) : arr(pick(cov.body, ['data']))) : [];
     const city = cities.find((c) => Number(pick(c, ['id', 'city_id'])) === cityId);
     const zones = city ? arr(pick(city, ['zones', 'zone_list'])) : [];
     const zone = zones.find((z) => Number(pick(z, ['id', 'zone_id'])) === zoneId);
@@ -111,11 +111,11 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     if (res.status === 409 || /duplicate|already exists/i.test(message)) {
       return json({ ok: true, duplicate: true, merchantOrderId: payload.merchant_order_id, total: payload.amount_to_collect });
     }
-    if (!res.ok || !result) return fail('Pathao could not accept the order. Please send it on WhatsApp instead.', 502);
+    if (!res.ok || !result) return fail('Pathao could not accept the order. Please send it on WhatsApp instead.');
     const data = (pick(result, ['data', 'order']) as Node | undefined) || result;
     const orderId = pick(data, ['order_id', 'id', 'consignment_id', 'tracking_id']);
     return json({ ok: true, orderId: orderId ? String(orderId) : undefined, merchantOrderId: payload.merchant_order_id, total: payload.amount_to_collect, deliveryFee });
   } catch {
-    return fail('Pathao could not accept the order. Please send it on WhatsApp instead.', 502);
+    return fail('Pathao could not accept the order. Please send it on WhatsApp instead.');
   }
 };
