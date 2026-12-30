@@ -1,0 +1,78 @@
+import React from 'react';
+
+const LABELS = ['Oud', 'Spice', 'Rose', 'Citrus', 'Amber', 'Musk'];
+
+interface Props {
+  values: [number, number, number, number, number, number];
+  overlayValues?: [number, number, number, number, number, number] | null;
+  size?: number;
+}
+
+export const RadarChart: React.FC<Props> = ({ values, overlayValues = null, size = 148 }) => {
+  const cx = 80;
+  const cy = 76;
+  const R = 52;
+  const pt = (r: number, i: number): [number, number] => {
+    const a = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  };
+  const poly = (arr: number[]) =>
+    arr.map((v, i) => pt((R * v) / 100, i).map((n) => n.toFixed(1)).join(',')).join(' ');
+
+  return (
+    <svg viewBox="0 0 160 152" width={size} style={{ margin: '0 auto', display: 'block' }}>
+      {[0.35, 0.68, 1].map((f) => (
+        <polygon
+          key={f}
+          points={Array.from({ length: 6 }, (_, i) =>
+            pt(R * f, i).map((n) => n.toFixed(1)).join(',')
+          ).join(' ')}
+          fill="none"
+          stroke="rgba(247,241,229,.12)"
+          strokeWidth=".8"
+        />
+      ))}
+      {LABELS.map((label, i) => {
+        const [x, y] = pt(R, i);
+        const [lx, ly] = pt(R + 15, i);
+        return (
+          <g key={label}>
+            <line
+              x1={cx}
+              y1={cy}
+              x2={x.toFixed(1)}
+              y2={y.toFixed(1)}
+              stroke="rgba(247,241,229,.1)"
+              strokeWidth=".8"
+            />
+            <text
+              x={lx.toFixed(1)}
+              y={(ly + 3).toFixed(1)}
+              textAnchor="middle"
+              fill="#cfc7b7"
+              fontSize="8.2"
+              fontFamily="system-ui"
+              letterSpacing=".04em"
+            >
+              {label}
+            </text>
+          </g>
+        );
+      })}
+      {overlayValues && (
+        <polygon
+          points={poly(overlayValues)}
+          fill="rgba(201,76,98,.26)"
+          stroke="#eb768c"
+          strokeWidth="1.4"
+        />
+      )}
+      <polygon
+        points={poly(values)}
+        fill="rgba(216,176,91,.3)"
+        stroke="#f7df9f"
+        strokeWidth="1.8"
+      />
+    </svg>
+  );
+};

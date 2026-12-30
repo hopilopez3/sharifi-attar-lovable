@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 340" fill="none">
+  <defs>
+    <linearGradient id="shG" x1="18%" y1="0%" x2="82%" y2="100%">
+      <stop offset="0%" stop-color="#f8e6b0"/>
+      <stop offset="34%" stop-color="#dfba69"/>
+      <stop offset="68%" stop-color="#b98a35"/>
+      <stop offset="100%" stop-color="#f2d588"/>
+    </linearGradient>
+    <linearGradient id="shD" x1="25%" y1="0%" x2="75%" y2="100%">
+      <stop offset="0%" stop-color="#fbf0ca"/>
+      <stop offset="32%" stop-color="#e3c072"/>
+      <stop offset="72%" stop-color="#bf9340"/>
+      <stop offset="100%" stop-color="#e8c87a"/>
+    </linearGradient>
+    <mask id="sMaskF">
+      <rect width="200" height="186" fill="#fff"/>
+      <text x="100" y="153" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="400" font-size="86" fill="#000">S</text>
+    </mask>
+  </defs>
+  <g transform="translate(110, 12)">
+    <path d="M100 31 C83 51 51 67 40 102 C35 119 35 138 35 172 L165 172 C165 138 165 119 160 102 C149 67 117 51 100 31 Z" stroke="url(#shG)" stroke-width="5.2" stroke-linejoin="miter" fill="none"/>
+    <polygon points="100.00,10.50 102.76,20.35 111.67,15.33 106.65,24.24 116.50,27.00 106.65,29.76 111.67,38.67 102.76,33.65 100.00,43.50 97.24,33.65 88.33,38.67 93.35,29.76 83.50,27.00 93.35,24.24 88.33,15.33 97.24,20.35" fill="url(#shG)"/>
+    <path d="M100 49 C100 49 144 97 144 129 C144 153 124.5 169.5 100 169.5 C75.5 169.5 56 153 56 129 C56 97 100 49 100 49 Z" fill="url(#shD)" mask="url(#sMaskF)"/>
+  </g>
+  <text x="215" y="260" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="400" font-size="68" letter-spacing="10" fill="url(#shG)">SHARIFI</text>
+  <text x="216" y="307" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="500" font-size="27" letter-spacing="12" fill="url(#shG)">ATTAR</text>
+</svg>
