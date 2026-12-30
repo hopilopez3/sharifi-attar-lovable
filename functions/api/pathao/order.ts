@@ -36,23 +36,8 @@ async function pathao(env: Env, path: string, init: RequestInit = {}) {
   return { res, body };
 }
 
-async function variantId(env: Env, line: Line): Promise<number | undefined> {
-  try {
-    const { res, body } = await pathao(env, '/api/v2/products?page=1&per_page=100');
-    if (!res.ok || !body) return undefined;
-    const products = arr(pick(body, ['data', 'products', 'items']));
-    const product = products.find((p) => String(pick(p, ['hash_id', 'hashId', 'slug']) ?? '') === line.hashId);
-    if (!product) return undefined;
-    const variants = arr(pick(product, ['variants', 'product_variants', 'variations']));
-    const wanted = norm(line.variantLabel);
-    const match = variants.find((v) => norm(JSON.stringify(v)).includes(wanted)) || (variants.length === 1 ? variants[0] : undefined);
-    const id = Number(pick(match || {}, ['id', 'variant_id']));
-    return id || undefined;
-  } catch { return undefined; }
-}
-
-export const onRequestPost = async ({ request, env }: { request: Request; env: Env }): Promise<Response> => {
-  if (!env.PATHAO_COMMERCE_TOKEN) return fail('Pathao ordering is not configured yet. Please order on WhatsApp.', 503);
+async function mappedProduct(env: Env, line: Line): Promise<{ hash_id?: string; variant_id?: number; product_id?: number }> {   try {     const baseName = line.name.replace(/ Attar Oil.*$/, '').replace(/ \d+ ?[×x] ?\d+ML.*$/i, '').trim();     for (const path of ['/api/v2/products?page=1&per_page=100', '/api/v2/products?page=1&page_size=100', '/api/v2/products']) {       const { res, body } = await pathao(env, path);       if (!res.ok || !body) continue;       const nested = (pick(body, ['data']) as Node | undefined) || {};       const products = arr(pick(body, ['products', 'items'])).length ? arr(pick(body, ['products', 'items'])) : arr(pick(nested, ['products', 'items', 'data'])).length ? arr(pick(nested, ['products', 'items', 'data'])) : arr(pick(body, ['data']));       const product = products.find((p) => String(pick(p, ['hash_id', 'hashId', 'slug']) ?? '') === line.hashId)         || products.find((p) => norm(String(pick(p, ['name', 'title']) ?? '')).startsWith(norm(baseName)))         || products.find((p) => norm(JSON.stringify(p)).includes(norm(baseName)));       if (!product) continue;       const variants = arr(pick(product, ['variants', 'product_variants', 'variations']));       const wanted = norm(line.variantLabel);       const match = variants.find((v) => norm(String(pick(v, ['sku', 'name', 'title', 'attribute', 'size']) ?? '')).includes(wanted))         || variants.find((v) => norm(JSON.stringify(v)).includes(wanted))         || (variants.length === 1 ? variants[0] : undefined);       const hash = String(pick(product, ['hash_id', 'hashId']) ?? '');       const variantId = Number(pick(match || {}, ['id', 'variant_id']));       const productId = Number(pick(product, ['id', 'product_id']));       return { ...(hash ? { hash_id: hash } : {}), ...(variantId ? { variant_id: variantId } : {}), ...(productId ? { product_id: productId } : {}) };     }     return {};   } catch { return {}; } } export const onRequestPost = async ({ request, env }: { request: Request; env: Env }): Promise<Response> => {
+  export const onRequestPost = async ({ request, env }: { request: Request; env: Env }): Promise<Response> => {  if (!env.PATHAO_COMMERCE_TOKEN) return fail('Pathao ordering is not configured yet. Please order on WhatsApp.', 503);
   let body: Node;
   try { body = (await request.json()) as Node; } catch { return fail('Invalid order. Please try WhatsApp.'); }
   const name = str(body.name, 80);
@@ -66,7 +51,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (name.length < 3) return fail('Please enter your full name.');
   if (!/^01[3-9][0-9]{8}$/.test(phone)) return fail('Please enter a valid Bangladeshi mobile number.');
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please fix the email address, or remove it to continue without a receipt.'); if (address.length < 10) return fail('Please enter your full delivery address.');
-  if (!cityId || !zoneId || !areaId) return fail('Please select district, zone and area.');
+  if (address.length < 10) return fail('Please enter your full delivery address.'); if (!cityId || !zoneId || !areaId) return fail('Please select district, zone and area.');
   if (idempotencyKey.length < 12) return fail('Please refresh and try again.');
   const items = arr(body.items).slice(0, 20).map((i) => ({ id: str(i.id, 30), variant: str(i.variant, 40), quantity: Math.floor(num(i.quantity)) }));
   if (!items.length || items.some((i) => !i.id || i.quantity < 1 || i.quantity > 10)) return fail('Your bag is invalid. Please refresh and try again.');
@@ -83,11 +68,11 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     const area = areas.find((a) => Number(pick(a, ['id', 'area_id'])) === areaId);
     if (!city || !zone || !area) return fail('Please select a valid district, zone and area.');
     const cityName = String(pick(city, ['name', 'city_name']) ?? '');
-    const deliveryFee = /dhaka/i.test(cityName) ? 60 : 120;
+    const deliveryFee = /^dhaka$/i.test(cityName.trim()) ? 60 : 120;
     const subtotal = valid.reduce((s, l) => s + l.price * l.quantity, 0);
     const products = await Promise.all(valid.map(async (l) => {
-      const vid = await variantId(env, l);
-      return { name: l.name, quantity: l.quantity, price: l.price, weight: l.weight, ...(vid ? { hash_id: l.hashId, variant_id: vid } : {}) };
+      const mapped = await mappedProduct(env, l);
+      return { name: l.name, quantity: l.quantity, price: l.price, weight: l.weight, ...mapped };
     }));
     const payload = {
       delivery_type_id: 4,
@@ -100,7 +85,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       recipient_zone: zoneId,
       recipient_area: areaId,
       item_type: 2,
-      amount_to_collect: subtotal + deliveryFee,
+      amount_to_collect: subtotal + deliveryFee, delivery_fee: deliveryFee, custom_delivery_fee: deliveryFee,
       
       payment_method: 'cash_on_delivery',
       note: note || 'Order from sharifiattar.com',
