@@ -19,7 +19,7 @@ interface Line { name: string; price: number; quantity: number; hashId: string; 
 function resolveLine(item: Item): Line | null {
   const oil = OILS.find((o) => o.id === item.id);
   if (oil && SIZES.includes(item.variant as SizeKey)) {
-    return { name: `${oil.name} Attar Oil ${item.variant}`, price: oilPrice(oil, item.variant as SizeKey), quantity: item.quantity, hashId: oil.id, variantLabel: item.variant, weight: 0.1 };
+    return { name: `${oil.name} Attar Oil ${item.variant}`, price: oilPrice(oil, item.variant as SizeKey), quantity: item.quantity, hashId: oil.id, variantLabel: item.variant, weight: 0.5 };
   }
   if (item.id === 'PP9VZ6TQ') return { name: 'All-Rounder Discovery Pack', price: 1499, quantity: item.quantity, hashId: item.id, variantLabel: item.variant, weight: 0.3 };
   const gift = GIFTS.find((g) => g.id === item.id);
@@ -101,7 +101,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       recipient_area: areaId,
       item_type: 2,
       amount_to_collect: subtotal + deliveryFee,
-      delivery_fee: deliveryFee,
+      
       payment_method: 'cash_on_delivery',
       note: note || 'Order from sharifiattar.com',
       products,
@@ -111,7 +111,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     if (res.status === 409 || /duplicate|already exists/i.test(message)) {
       return json({ ok: true, duplicate: true, merchantOrderId: payload.merchant_order_id, total: payload.amount_to_collect });
     }
-    if (!res.ok || !result) return fail('Pathao could not accept the order. Please send it on WhatsApp instead.');
+    if (!res.ok || !result) return fail('Pathao could not accept the order (' + res.status + (message ? ': ' + message.slice(0, 160) : '') + '). Please send it on WhatsApp instead.');
     const data = (pick(result, ['data', 'order']) as Node | undefined) || result;
     const orderId = pick(data, ['order_id', 'id', 'consignment_id', 'tracking_id']);
     return json({ ok: true, orderId: orderId ? String(orderId) : undefined, merchantOrderId: payload.merchant_order_id, total: payload.amount_to_collect, deliveryFee });
