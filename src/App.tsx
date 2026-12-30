@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BrandMark } from './components/BrandMark';
-import { RadarChart } from './components/RadarChart';
+import { CodForm } from './components/CodForm'; import { RadarChart } from './components/RadarChart';
+
 import {
   BagItem,
   CPD,
@@ -1102,7 +1103,7 @@ export default function App() {
             </div>
             <div className="s-line"><span>{t.subtotal}</span><span className="tab">{fmtTaka(bagSub, lang)}</span></div>
             <div className="s-line"><span>{t.codLabel}</span><span className="tab">{`${fmtTaka(ship, lang)} (${zone === 'dhaka' ? t.days2 : t.days3})`}</span></div>
-            <div className="s-line tot"><span>{t.total}</span><span className="tab">{fmtTaka(bagTotal, lang)}</span></div>
+            <div className="s-line tot"><span>{t.total}</span><span className="tab">{fmtTaka(bagTotal, lang)}</span></div><CodForm bag={bag} waMessage={waMessage} onZone={setZone} onSuccess={() => toast('Order placed')} />
             <a href={`https://wa.me/${WA}?text=${encodeURIComponent(waMessage)}`} target="_blank" rel="noopener noreferrer" className="btn btn--gold" style={{ width: '100%', marginTop: '1rem' }}>{t.confirmWa}</a>
           </div>
         )}
