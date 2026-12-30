@@ -8,7 +8,7 @@ export interface Oil {
   name: string;
   img: string;
   family: FamilyKey;
-  tier: 299 | 349 | 449 | 599;
+  tier: 299 | 349 | 449 | 599;  p12?: number;
   acc: string;
   top: string;
   heart: string;
@@ -100,8 +100,8 @@ export const PAL: Record<string, string[]> = {
   prayer: ['#d9c48a', '#554621'],
 };
 
-export const OILS: Oil[] = [
-  { id: '3IW87KI9', name: 'Sultan', img: '817254c9-97fd-4f49-9851-6641b853ecdb.jpeg', family: 'oud', tier: 599, acc: 'Saffron · Rose · Aged Oud', top: 'Bergamot · Saffron · Lime', heart: 'Damask Rose · Cinnamon · Clove', base: 'Aged Oud · Amber · Resins', long: '12–16h', r: [95, 78, 62, 38, 76, 60], occ: ['prayer', 'signature'] },
+export const oilPrice=(o:Oil,size:SizeKey):number=>size==='12ML'&&o.p12?o.p12:TIER[o.tier][size]; export const OILS: Oil[] = [
+  { id: '3IW87KI9', name: 'Sultan', img: '817254c9-97fd-4f49-9851-6641b853ecdb.jpeg', family: 'oud', tier: 599, acc: 'Fresh Citrus · Florals & Warm Spices · Rich Woods & Smooth Musk', top: 'Fresh Citrus', heart: 'Florals & Warm Spices', base: 'Rich Woods & Smooth Musk', long: '12–16h', r: [95, 78, 62, 38, 76, 60], occ: ['prayer', 'signature'] },
   { id: '9D7PYZ6X', name: 'Shahi Oud', img: 'c09f7fa3-33b1-49ad-8807-9749172fa7b8.jpeg', family: 'oud', tier: 599, acc: 'Honey · Saffron · Smoked Oud', top: 'Mandarin · Black Pepper · Saffron', heart: 'Honeycomb · Rose · Star Anise', base: 'Smoked Oud · Cinnamon · Woods', long: '12–16h', r: [92, 82, 50, 34, 78, 48], occ: ['wedding', 'signature'] },
   { id: '50IEBLJL', name: 'Tobacco Oud', img: '8f2b8734-3a88-4050-82c1-1a587c1881ec.jpeg', family: 'oud', tier: 599, acc: 'Toasted Leaf · Dark Oud', top: 'Citrus Peel · Black Pepper', heart: 'Roasted Tobacco Leaf · Cinnamon', base: 'Dark Oud · Coriander · Woods', long: '12–16h', r: [96, 88, 20, 25, 62, 52], occ: ['signature'] },
   { id: 'OEBD0YDB', name: 'Oud Rose', img: '4dffd542-ab9a-4e42-b80f-6e6e04ed4611.png', family: 'oud', tier: 599, acc: 'Damask Rose · Pure Oud', top: 'Bergamot · Plum · Lavender', heart: 'Damask Rose · Cardamom · Jasmine', base: 'Aged Agarwood · Saffron · Amber', long: '12–16h', r: [86, 58, 96, 35, 68, 54], occ: ['wedding'] },
