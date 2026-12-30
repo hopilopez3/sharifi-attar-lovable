@@ -1137,7 +1137,7 @@ export default function App() {
               </div>
               <div style={{ marginTop: 'auto', paddingTop: '1.15rem', display: 'flex', gap: '.55rem', flexWrap: 'wrap' }}>
                 <button type="button" className="btn btn--gold" style={{ flex: 1 }} onClick={() => { addBag({ id: modalOil.id, n: modalOil.name, v: modalSize, p: oilPrice(modalOil, modalSize) }); closeModal(); setBagOpen(true); }}>{t.addToBag}</button>
-                <a href={`${SB}${modalOil.id}`} target="_blank" rel="noopener noreferrer" className="btn btn--ghost-dk" style={{ color: 'var(--ivory-2)', borderColor: 'rgba(247,241,229,.22)' }}>{t.pathaoShop}</a>
+                <a href={`https://wa.me/${WA}?text=${encodeURIComponent(`Assalamu Alaikum! I want to order ${modalOil.name} (${modalSize}) - ${fmtTaka(oilPrice(modalOil, modalSize))} from sharifiattar.com/attar/${slugify(modalOil.name)}/`)}`} target="_blank" rel="noopener noreferrer" className="btn btn--ghost-dk" style={{ color: 'var(--ivory)' }}>WhatsApp Order</a><a href={`${SB}${modalOil.id}`} target="_blank" rel="noopener noreferrer" className="btn btn--ghost-dk" style={{ color: 'var(--ivory-2)', borderColor: 'rgba(247,241,229,.22)' }}>{t.pathaoShop}</a>
               </div>
             </div>
           </div>
