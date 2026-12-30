@@ -223,7 +223,7 @@ export const FAQ_ITEMS: Record<LangKey, { q: string; a: string }[]> = {
     },
     {
       q: 'What bottle will I actually receive in my parcel?',
-      a: 'The large crystal-stopper photos illustrate each scent mood. Your order arrives in a compact, ornate pocket-sized roll-on bottle with a ribbed gold onion-dome cap and smooth matte white plastic roll-on tip: 3ML in ornate green, 6ML in purple amethyst, and 12ML in crimson red.',
+      a: 'The large crystal-stopper photos illustrate each scent mood. Your order arrives in a compact, ornate pocket-sized roll-on bottle with a ribbed gold onion-dome cap and smooth matte white plastic roll-on tip: 3ML in ornate green, 6ML in purple ornate, and 12ML in ornate red.',
     },
     {
       q: 'How much is Cash on Delivery and how fast do you deliver?',
@@ -435,7 +435,7 @@ export const I18N: Record<LangKey, Record<string, string>> = {
     heartCore: 'Heart · Core',
     baseDrydown: 'Base · Dry-Down',
     addToBag: 'Add to Bag',
-    modalBottleNote: 'Delivered in an ornate pocket roll-on bottle (3ML ornate, 6ML amethyst, or 12ML crimson) with gold dome cap & matte white roll-on tip.',
+    modalBottleNote: 'Delivered in an ornate pocket roll-on bottle (3ML, 6ML or 12ML) with gold dome cap & matte white roll-on tip.',
     toastAdded: 'Added',
     toastFav: 'Saved to Favorites ♥',
     toastSize: 'prices across all 34 oils',
@@ -613,8 +613,8 @@ export const I18N: Record<LangKey, Record<string, string>> = {
 
 export const VESSEL_IMAGES: Record<SizeKey, string> = {
   '3ML': '/images/bottle_3ml_ornate.webp',
-  '6ML': '/images/bottle_6ml_amethyst.webp',
-  '12ML': '/images/bottle_12ml_crimson.webp',
+  '6ML': '/images/bottle_6ml_ornate.webp',
+  '12ML': '/images/bottle_12ml_ornate.webp',
 };
 
 export function mediaUrl(img: string): string {
