@@ -26,7 +26,7 @@ export async function sendReceipt(user: string, password: string, data: ReceiptD
   const headers = [
     `From: Sharifi Attar BD <${user}>`, `To: ${data.to}`,
     ...(data.to.toLowerCase() !== user.toLowerCase() ? [`Bcc: ${user}`] : []),
-    `Subject: Your Sharifi Attar BD receipt ${data.orderId || data.merchantOrderId} — pay ৳${data.total} on delivery`,
+    `Subject: Your Sharifi Attar BD receipt ${data.orderId || data.merchantOrderId} - pay BDT ${data.total} on delivery`,
     `Message-ID: <${data.merchantOrderId}@sharifiattar.com>`, `Date: ${new Date().toUTCString()}`,
     'MIME-Version: 1.0', `Content-Type: multipart/alternative; boundary="${boundary}"`, '',
   ].join('\r\n');
@@ -56,7 +56,7 @@ export async function sendReceipt(user: string, password: string, data: ReceiptD
     await cmd('EHLO sharifiattar.com', '250');
     await cmd('AUTH LOGIN', '334');
     await cmd(b64(user), '334');
-    await cmd(b64(password), '235');
+    await cmd(b64(password.replace(/\s+/g, '')), '235');
     await cmd(`MAIL FROM:<${user}>`, '250');
     await cmd(`RCPT TO:<${data.to}>`, '250');
     if (data.to.toLowerCase() !== user.toLowerCase()) await cmd(`RCPT TO:<${user}>`, '250');
