@@ -87,7 +87,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
     const subtotal = valid.reduce((s, l) => s + l.price * l.quantity, 0);
     const products = await Promise.all(valid.map(async (l) => {
       const vid = await variantId(env, l);
-      return { name: l.name, quantity: l.quantity, price: l.price, weight: l.weight, hash_id: l.hashId, ...(vid ? { variant_id: vid } : {}) };
+      return { name: l.name, quantity: l.quantity, price: l.price, weight: l.weight, ...(vid ? { hash_id: l.hashId, variant_id: vid } : {}) };
     }));
     const payload = {
       delivery_type_id: 4,
