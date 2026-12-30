@@ -38,12 +38,12 @@ export const onRequestGet = async ({ env }: { env: Env }): Promise<Response> => 
       headers: { authorization: `Bearer ${env.PATHAO_COMMERCE_TOKEN}`, accept: 'application/json' },
     });
     const body = (await res.json().catch(() => null)) as Node | null;
-    if (!res.ok || !body) return json({ ok: false, error: 'Delivery areas could not be loaded. Please order on WhatsApp.' }, 502);
-    const raw = asArray(pick(body, ['data', 'cities', 'items']));
+    if (!res.ok || !body) return json({ ok: false, error: 'Delivery areas could not be loaded. Please order on WhatsApp.' });
+    const nested = (pick(body, ['data']) as Node | undefined) || {}; const raw = asArray(pick(body, ['cities', 'items'])).length ? asArray(pick(body, ['cities', 'items'])) : asArray(pick(nested, ['cities', 'items', 'data'])).length ? asArray(pick(nested, ['cities', 'items', 'data'])) : asArray(pick(body, ['data']));
     const cities = raw.map(city).filter((c) => c.id && c.name && c.zones.length);
-    if (!cities.length) return json({ ok: false, error: 'Delivery areas could not be loaded. Please order on WhatsApp.' }, 502);
+    if (!cities.length) return json({ ok: false, error: 'Delivery areas could not be loaded. Please order on WhatsApp.' });
     return json({ ok: true, cities });
   } catch {
-    return json({ ok: false, error: 'Delivery areas could not be loaded. Please order on WhatsApp.' }, 502);
+    return json({ ok: false, error: 'Delivery areas could not be loaded. Please order on WhatsApp.' });
   }
 };
