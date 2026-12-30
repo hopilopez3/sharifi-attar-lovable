@@ -672,7 +672,7 @@ export default function App() {
                   <div className="l-radar"><RadarChart values={baseOil.r} overlayValues={topOil.r} size={168} lang={lang} /></div>
                   <p>{famLabels[baseOil.family]} + {famLabels[topOil.family]}</p>
                   <div className="price tab">
-                    {fmtTaka(TIER[baseOil.tier][size] + TIER[topOil.tier][size], lang)}{' '}
+                    {fmtTaka(oilPrice(baseOil, size) + oilPrice(topOil, size), lang)}{' '}
                     <span style={{ fontSize: '.82rem', color: 'var(--stone)' }}>(2 × {size})</span>
                   </div>
                   <button
@@ -680,8 +680,8 @@ export default function App() {
                     className="btn btn--gold"
                     style={{ width: '100%' }}
                     onClick={() => {
-                      addBag({ id: baseOil.id, n: baseOil.name, v: size, p: TIER[baseOil.tier][size] });
-                      addBag({ id: topOil.id, n: topOil.name, v: size, p: TIER[topOil.tier][size] });
+                      addBag({ id: baseOil.id, n: baseOil.name, v: size, p: oilPrice(baseOil, size) });
+                      addBag({ id: topOil.id, n: topOil.name, v: size, p: oilPrice(topOil, size) });
                       setBagOpen(true);
                     }}
                   >
