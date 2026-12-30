@@ -1044,7 +1044,7 @@ export default function App() {
             <div className="ftr-col"><h4>{t.ftrPolicies}</h4><ul><li><a href="https://sharifiattar.pathao.shop/return-policy" target="_blank" rel="noopener noreferrer">Return Policy (EN / BN)</a></li><li><a href="https://sharifiattar.pathao.shop/refund-policy" target="_blank" rel="noopener noreferrer">Refund Policy (EN / BN)</a></li><li><a href="https://sharifiattar.pathao.shop" target="_blank" rel="noopener noreferrer">Pathao Shop Store</a></li></ul></div>
             <div className="ftr-col"><h4>{t.ftrConnect}</h4><ul><li><a href={`https://wa.me/${WA}`} target="_blank" rel="noopener noreferrer">WhatsApp · 01620413401</a></li><li><a href="https://facebook.com/sharifiattar" target="_blank" rel="noopener noreferrer">Facebook · @sharifiattar</a></li><li><a href="https://instagram.com/sharifiattar" target="_blank" rel="noopener noreferrer">Instagram · @sharifiattar</a></li><li><a href="https://www.youtube.com/@sharifiattar" target="_blank" rel="noopener noreferrer">YouTube · @sharifiattar</a></li></ul></div>
           </div>
-          <div className="ftr-bot"><span>{t.ftrRights}</span><span>Bashundhara City L1, Block C, Shop 95 · Panthapath, Dhaka 1215</span></div>
+          <div className="ftr-bot"><span>{t.ftrRights} · <a href="mailto:info@sharifiattar.com">info@sharifiattar.com</a></span><span>Bashundhara City L1, Block C, Shop 95 · Panthapath, Dhaka 1215</span></div>
         </div>
       </footer>
 
