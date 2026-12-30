@@ -201,6 +201,7 @@ export default function App() {
       if (!st.active || !rail) return;
       const dx = e.clientX - st.startX;
       if (Math.abs(dx) > 6) {
+        if (!st.moved) setRailDragging(true);
         st.moved = true;
       }
       rail.scrollLeft = st.startScroll - dx * 1.15;
@@ -230,7 +231,6 @@ export default function App() {
       startScroll: railRef.current.scrollLeft,
       moved: false,
     };
-    setRailDragging(true);
   };
 
   // Layered bokeh & rising gold sparks canvas
