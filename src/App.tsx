@@ -416,8 +416,8 @@ export default function App() {
               onClick={() => { setFamily('favs'); document.getElementById('collection')?.scrollIntoView({ behavior: 'smooth' }); }}
               aria-label="Saved favorites"
             >
-              <span style={{ color: 'var(--ruby)' }}>♥</span>
-              <span className="cnt cnt--ruby tab">{favs.length}</span>
+              <span style={{ color: 'var(--ornate)' }}>♥</span>
+              <span className="cnt cnt--ornate tab">{favs.length}</span>
             </button>
             <div className="lang-sw" role="group" aria-label="Language switcher">
               <button type="button" className={lang === 'en' ? 'active' : ''} onClick={() => setLang('en')}>EN</button>
@@ -448,7 +448,7 @@ export default function App() {
       </div>
 
       <main id="top">
-        {/* 1. ROYAL EMERALD VELVET & MOLTEN GOLD HERO */}
+        {/* 1. ROYAL ornate VELVET & MOLTEN GOLD HERO */}
         <section
           className="hero"
           id="hero"
@@ -893,15 +893,12 @@ export default function App() {
 
 
 
-                  </button>
-                ))}
-              </div>
-              <div className="cpd-card"><small>{t.cpdLabel} · {size} {t.pureOil}</small><strong className="tab">{CPD[lang][size]}</strong></div>
+                  <button key={row.s} type="button" className="vessel-row" onClick={() => setSize(row.s as SizeKey)}><span className="vessel-row__size">{row.s}</span><span><strong>{row.t}</strong><small>{row.d}</small></span><b>{row.p}</b></button>))}</div><div className="cpd-card"><small>{t.cpdLabel} · {size} {t.pureOil}</small><strong className="tab">{CPD[lang][size]}</strong></div>
             </div>
           </div>
         </section>
 
-        {/* 9. GIFT COFFRETS */}
+        {/* 9. GIFT combo packs */}
         <section className="em-band" id="gifts">
           <div className="wrap">
             <div className="gf-hero">
@@ -1090,7 +1087,7 @@ export default function App() {
                   <span className="tab">{i.q}</span>
                   <button type="button" onClick={() => setBag((p) => p.map((x) => (x.k === i.k ? { ...x, q: x.q + 1 } : x)))}>+</button>
                 </div>
-                <button type="button" onClick={() => setBag((p) => p.filter((x) => x.k !== i.k))} style={{ fontSize: '.68rem', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--ruby)' }}>{t.remove}</button>
+                <button type="button" onClick={() => setBag((p) => p.filter((x) => x.k !== i.k))} style={{ fontSize: '.68rem', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--ornate)' }}>{t.remove}</button>
               </div>
             </div>
           ))}
