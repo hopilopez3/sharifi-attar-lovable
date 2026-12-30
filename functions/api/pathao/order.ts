@@ -38,7 +38,7 @@ async function pathao(env: Env, path: string, init: RequestInit = {}) {
 
 async function variantId(env: Env, line: Line): Promise<number | undefined> {
   try {
-    const { res, body } = await pathao(env, '/api/v1/products?page=1&per_page=100');
+    const { res, body } = await pathao(env, '/api/v2/products?page=1&per_page=100');
     if (!res.ok || !body) return undefined;
     const products = arr(pick(body, ['data', 'products', 'items']));
     const product = products.find((p) => String(pick(p, ['hash_id', 'hashId', 'slug']) ?? '') === line.hashId);
@@ -74,7 +74,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (lines.some((l) => !l)) return fail('One item could not be matched. Please order on WhatsApp.');
   const valid = lines as Line[];
   try {
-    const cov = await pathao(env, '/api/v1/coverage/cities');
+    const cov = await pathao(env, '/api/v2/coverage-cities');
     const covNested = cov.body ? ((pick(cov.body, ['data']) as Node | undefined) || {}) : {}; const cities = cov.body ? (arr(pick(cov.body, ['cities', 'items'])).length ? arr(pick(cov.body, ['cities', 'items'])) : arr(pick(covNested, ['cities', 'items', 'data'])).length ? arr(pick(covNested, ['cities', 'items', 'data'])) : arr(pick(cov.body, ['data']))) : [];
     const city = cities.find((c) => Number(pick(c, ['id', 'city_id'])) === cityId);
     const zones = city ? arr(pick(city, ['zones', 'zone_list'])) : [];
@@ -96,17 +96,17 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
       recipient_name: name,
       recipient_phone: phone,
       recipient_address: address,
-      recipient_city_id: cityId,
-      recipient_zone_id: zoneId,
-      recipient_area_id: areaId,
-      item_type_id: 2,
+      recipient_city: cityId,
+      recipient_zone: zoneId,
+      recipient_area: areaId,
+      item_type: 2,
       amount_to_collect: subtotal + deliveryFee,
       delivery_fee: deliveryFee,
       payment_method: 'cash_on_delivery',
       note: note || 'Order from sharifiattar.com',
       products,
     };
-    const { res, body: result } = await pathao(env, '/api/v1/orders', { method: 'POST', body: JSON.stringify(payload) });
+    const { res, body: result } = await pathao(env, '/api/v2/orders', { method: 'POST', body: JSON.stringify(payload) });
     const message = String(pick(result || {}, ['message', 'error']) ?? '');
     if (res.status === 409 || /duplicate|already exists/i.test(message)) {
       return json({ ok: true, duplicate: true, merchantOrderId: payload.merchant_order_id, total: payload.amount_to_collect });
