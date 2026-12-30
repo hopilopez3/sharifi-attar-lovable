@@ -1,0 +1,121 @@
+import { GIFTS, OILS, oilPrice, type SizeKey } from '../../../src/data/catalog';
+
+interface Env { PATHAO_COMMERCE_TOKEN?: string; PATHAO_WAREHOUSE_ID?: string }
+type Node = Record<string, unknown>;
+const BASE = 'https://commerce-api.pathao.com';
+const SIZES: SizeKey[] = ['3ML', '6ML', '12ML'];
+
+const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const fail = (error: string, status = 400) => json({ ok: false, error }, status);
+const str = (v: unknown, max = 300) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : Number(v) || 0);
+const arr = (v: unknown): Node[] => (Array.isArray(v) ? (v as Node[]) : []);
+const pick = (n: Node, keys: string[]) => keys.map((k) => n[k]).find((v) => v !== undefined && v !== null && v !== '');
+const norm = (s: string) => s.toLowerCase().replace(/[×x]/g, 'x').replace(/[^a-z0-9]+/g, '');
+
+interface Item { id: string; variant: string; quantity: number }
+interface Line { name: string; price: number; quantity: number; hashId: string; variantLabel: string; weight: number }
+
+function resolveLine(item: Item): Line | null {
+  const oil = OILS.find((o) => o.id === item.id);
+  if (oil && SIZES.includes(item.variant as SizeKey)) {
+    return { name: `${oil.name} Attar Oil ${item.variant}`, price: oilPrice(oil, item.variant as SizeKey), quantity: item.quantity, hashId: oil.id, variantLabel: item.variant, weight: 0.1 };
+  }
+  if (item.id === 'PP9VZ6TQ') return { name: 'All-Rounder Discovery Pack', price: 1499, quantity: item.quantity, hashId: item.id, variantLabel: item.variant, weight: 0.3 };
+  const gift = GIFTS.find((g) => g.id === item.id);
+  if (gift) {
+    const v = gift.vars.find((x) => norm(x.l) === norm(item.variant)) || (gift.vars.length === 1 ? gift.vars[0] : undefined);
+    if (v) return { name: `${gift.name} ${v.l}`, price: v.p, quantity: item.quantity, hashId: gift.id, variantLabel: v.l, weight: 0.3 };
+  }
+  return null;
+}
+
+async function pathao(env: Env, path: string, init: RequestInit = {}) {
+  const res = await fetch(`${BASE}${path}`, { ...init, headers: { authorization: `Bearer ${env.PATHAO_COMMERCE_TOKEN}`, accept: 'application/json', 'content-type': 'application/json', ...(init.headers || {}) } });
+  const body = (await res.json().catch(() => null)) as Node | null;
+  return { res, body };
+}
+
+async function variantId(env: Env, line: Line): Promise<number | undefined> {
+  try {
+    const { res, body } = await pathao(env, '/api/v1/products?page=1&per_page=100');
+    if (!res.ok || !body) return undefined;
+    const products = arr(pick(body, ['data', 'products', 'items']));
+    const product = products.find((p) => String(pick(p, ['hash_id', 'hashId', 'slug']) ?? '') === line.hashId);
+    if (!product) return undefined;
+    const variants = arr(pick(product, ['variants', 'product_variants', 'variations']));
+    const wanted = norm(line.variantLabel);
+    const match = variants.find((v) => norm(JSON.stringify(v)).includes(wanted)) || (variants.length === 1 ? variants[0] : undefined);
+    const id = Number(pick(match || {}, ['id', 'variant_id']));
+    return id || undefined;
+  } catch { return undefined; }
+}
+
+export const onRequestPost = async ({ request, env }: { request: Request; env: Env }): Promise<Response> => {
+  if (!env.PATHAO_COMMERCE_TOKEN) return fail('Pathao ordering is not configured yet. Please order on WhatsApp.', 503);
+  let body: Node;
+  try { body = (await request.json()) as Node; } catch { return fail('Invalid order. Please try WhatsApp.'); }
+  const name = str(body.name, 80);
+  const address = str(body.address, 250);
+  const note = str(body.note, 250);
+  const cityId = num(body.cityId); const zoneId = num(body.zoneId); const areaId = num(body.areaId);
+  const idempotencyKey = str(body.idempotencyKey, 60).replace(/[^A-Za-z0-9_-]/g, '');
+  let phone = str(body.phone, 20).replace(/[^0-9+]/g, '');
+  if (phone.startsWith('+880')) phone = `0${phone.slice(4)}`;
+  if (phone.startsWith('880')) phone = `0${phone.slice(3)}`;
+  if (name.length < 3) return fail('Please enter your full name.');
+  if (!/^01[3-9][0-9]{8}$/.test(phone)) return fail('Please enter a valid Bangladeshi mobile number.');
+  if (address.length < 10) return fail('Please enter your full delivery address.');
+  if (!cityId || !zoneId || !areaId) return fail('Please select district, zone and area.');
+  if (idempotencyKey.length < 12) return fail('Please refresh and try again.');
+  const items = arr(body.items).slice(0, 20).map((i) => ({ id: str(i.id, 30), variant: str(i.variant, 40), quantity: Math.floor(num(i.quantity)) }));
+  if (!items.length || items.some((i) => !i.id || i.quantity < 1 || i.quantity > 10)) return fail('Your bag is invalid. Please refresh and try again.');
+  const lines = items.map(resolveLine);
+  if (lines.some((l) => !l)) return fail('One item could not be matched. Please order on WhatsApp.');
+  const valid = lines as Line[];
+  try {
+    const cov = await pathao(env, '/api/v1/coverage/cities');
+    const cities = cov.body ? arr(pick(cov.body, ['data', 'cities', 'items'])) : [];
+    const city = cities.find((c) => Number(pick(c, ['id', 'city_id'])) === cityId);
+    const zones = city ? arr(pick(city, ['zones', 'zone_list'])) : [];
+    const zone = zones.find((z) => Number(pick(z, ['id', 'zone_id'])) === zoneId);
+    const areas = zone ? arr(pick(zone, ['areas', 'area_list'])) : [];
+    const area = areas.find((a) => Number(pick(a, ['id', 'area_id'])) === areaId);
+    if (!city || !zone || !area) return fail('Please select a valid district, zone and area.');
+    const cityName = String(pick(city, ['name', 'city_name']) ?? '');
+    const deliveryFee = /dhaka/i.test(cityName) ? 60 : 120;
+    const subtotal = valid.reduce((s, l) => s + l.price * l.quantity, 0);
+    const products = await Promise.all(valid.map(async (l) => {
+      const vid = await variantId(env, l);
+      return { name: l.name, quantity: l.quantity, price: l.price, weight: l.weight, hash_id: l.hashId, ...(vid ? { variant_id: vid } : {}) };
+    }));
+    const payload = {
+      delivery_type_id: 4,
+      warehouse_id: Number(env.PATHAO_WAREHOUSE_ID) || 91311,
+      merchant_order_id: `SA-${idempotencyKey}`.slice(0, 64),
+      recipient_name: name,
+      recipient_phone: phone,
+      recipient_address: address,
+      recipient_city_id: cityId,
+      recipient_zone_id: zoneId,
+      recipient_area_id: areaId,
+      item_type_id: 2,
+      amount_to_collect: subtotal + deliveryFee,
+      delivery_fee: deliveryFee,
+      payment_method: 'cash_on_delivery',
+      note: note || 'Order from sharifiattar.com',
+      products,
+    };
+    const { res, body: result } = await pathao(env, '/api/v1/orders', { method: 'POST', body: JSON.stringify(payload) });
+    const message = String(pick(result || {}, ['message', 'error']) ?? '');
+    if (res.status === 409 || /duplicate|already exists/i.test(message)) {
+      return json({ ok: true, duplicate: true, merchantOrderId: payload.merchant_order_id, total: payload.amount_to_collect });
+    }
+    if (!res.ok || !result) return fail('Pathao could not accept the order. Please send it on WhatsApp instead.', 502);
+    const data = (pick(result, ['data', 'order']) as Node | undefined) || result;
+    const orderId = pick(data, ['order_id', 'id', 'consignment_id', 'tracking_id']);
+    return json({ ok: true, orderId: orderId ? String(orderId) : undefined, merchantOrderId: payload.merchant_order_id, total: payload.amount_to_collect, deliveryFee });
+  } catch {
+    return fail('Pathao could not accept the order. Please send it on WhatsApp instead.', 502);
+  }
+};
