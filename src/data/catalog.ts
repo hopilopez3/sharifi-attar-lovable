@@ -633,6 +633,6 @@ export function toBnNum(val: string | number): string {
 
 export function fmtTaka(n: number, lang: LangKey = 'en'): string {
   const formatted = '৳' + n.toLocaleString('en-IN');
-  return lang === 'bn' ? toBnNum(formatted) : formatted;
+  return lang === 'bn' ? toBnNum(formatted) : formatted + ' BDT';
 }
     
