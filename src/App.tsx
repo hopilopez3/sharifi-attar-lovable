@@ -1091,9 +1091,7 @@ export default function App() {
               </div>
             </div>
           ))}
-        </div>
-        {bag.length > 0 && (
-          </details><div className="drawer__f"><div>
+        </details> {bag.length > 0 && (<div className="drawer__f"><div>
 
 
 
