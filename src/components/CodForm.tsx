@@ -92,7 +92,7 @@ export function CodForm({ bag, waMessage, subtotal, onDelivery, onSuccess }: Pro
       const res = await fetch('/api/pathao/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, phone, email: cleanEmail, address, note, cityId, zoneId, areaId, idempotencyKey: keyRef.current, items: bag.map((i) => ({ id: i.id, variant: i.v, quantity: i.q })) }) });
       const d = await res.json().catch(() => null);
       if (!res.ok || !d?.ok) throw new Error(d?.error || 'Pathao could not accept the order. Please send it on WhatsApp instead.');
-      setDone(`Order placed${d.orderId ? ` (Pathao ${d.orderId})` : ''}. Reference ${d.merchantOrderId}. Pay ৳${d.total} on delivery.` + (d.emailStatus === 'sent' ? ` Digital receipt sent to ${cleanEmail}.` : cleanEmail ? ' Receipt email could not be sent — please WhatsApp us if you need it.' : ''));
+      setDone(`Order placed${d.orderId ? ` (Pathao ${d.orderId})` : ''}. Reference ${d.merchantOrderId}. Pay ৳${Number(d.total).toLocaleString('en-IN')} on delivery.` + (d.emailStatus === 'sent' ? ` Digital receipt sent to ${cleanEmail}.` : cleanEmail ? ' Receipt email could not be sent — please WhatsApp us if you need it.' : ''));
       setTrackUrl(d.trackingUrl || ''); onSuccess();
     } catch (err) { setError(err instanceof Error ? err.message : 'Order failed. Please send it on WhatsApp instead.'); }
     finally { setBusy(false); }
@@ -119,9 +119,9 @@ export function CodForm({ bag, waMessage, subtotal, onDelivery, onSuccess }: Pro
       </select></label>
       <label style={label}>Note (optional)<input style={input} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Any delivery instruction" /></label>
       <div style={{ background: '#f6f3ec', borderRadius: 10, padding: '.8rem .9rem', marginTop: '.8rem', fontSize: '.9rem', lineHeight: 1.7 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Subtotal</span><span>৳{subtotal}</span></div>
-        <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Delivery{city ? ` (${city.name}, ${fee === 60 ? '2 days' : '3 days'})` : ''}</span><span>{fee === null ? 'Calculated from address' : `৳${fee}`}</span></div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, borderTop: '1px solid rgba(0,0,0,.12)', marginTop: '.3rem', paddingTop: '.3rem' }}><span>COD total</span><span>{fee === null ? `৳${subtotal} + delivery` : `৳${subtotal + fee}`}</span></div>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Subtotal</span><span>৳{subtotal.toLocaleString('en-IN')}</span></div>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Delivery{city ? ` (${city.name}, ${fee === 60 ? '2 days' : '3 days'})` : ''}</span><span>{fee === null ? 'Calculated from address' : fee === 0 ? 'FREE (৳2,500+)' : `৳${fee.toLocaleString('en-IN')}`}</span></div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, borderTop: '1px solid rgba(0,0,0,.12)', marginTop: '.3rem', paddingTop: '.3rem' }}><span>COD total</span><span>{fee === null ? `৳${subtotal.toLocaleString('en-IN')} + delivery` : `৳${(subtotal + fee).toLocaleString('en-IN')}`}</span></div>
       </div>
       {(locError || error) && <p role="alert" style={{ color: '#991b1b', fontSize: '.86rem', margin: '.7rem 0' }}>{error || locError} <a href={fallback} target="_blank" rel="noopener noreferrer">Send this order on WhatsApp</a></p>}
       <button type="submit" className="btn btn--gold" disabled={busy || !cities.length} style={{ width: '100%', marginTop: '.8rem', opacity: busy || !cities.length ? .6 : 1 }}>{busy ? 'Placing order…' : 'Place Cash on Delivery Order'}</button>
