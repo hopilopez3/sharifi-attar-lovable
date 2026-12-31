@@ -27,7 +27,7 @@ import {
   SB,
   SHORTS,
   SizeKey,
-  slugify,
+  oilSlug,
   oilPrice,
   VAULT,
   VESSEL_IMAGES,
@@ -43,13 +43,13 @@ function findOilFromUrl(): Oil | null {
     const m = path.match(/^\/attar\/([a-z0-9-]+)$/i);
     if (m) {
       const slug = m[1].toLowerCase();
-      return OILS.find((o) => slugify(o.name) === slug) || null;
+      return OILS.find((o) => oilSlug(o) === slug) || null;
     }
     const params = new URLSearchParams(window.location.search);
     const qOil = params.get('oil');
     if (qOil) {
       const slug = qOil.toLowerCase();
-      return OILS.find((o) => slugify(o.name) === slug || o.id.toLowerCase() === slug) || null;
+      return OILS.find((o) => oilSlug(o) === slug || o.id.toLowerCase() === slug) || null;
     }
   } catch {
     /* ignore */
@@ -293,7 +293,7 @@ export default function App() {
       (o) =>
         (family === 'all' || (family === 'favs' ? favs.includes(o.id) : o.family === family)) &&
         (!q ||
-          o.name.toLowerCase().includes(q) ||
+          (o.name + ' ' + (o.alias ?? '')).toLowerCase().includes(q) ||
           o.acc.toLowerCase().includes(q) ||
           o.top.toLowerCase().includes(q) ||
           o.base.toLowerCase().includes(q))
@@ -341,7 +341,7 @@ export default function App() {
     setModalGift(null); setModalOil(oil);
     setModalSize(size);
     try {
-      const targetPath = `/attar/${slugify(oil.name)}/`;
+      const targetPath = `/attar/${oilSlug(oil)}/`;
       if (window.location.pathname !== targetPath) {
         window.history.pushState({ oil: oil.id }, '', targetPath);
       }
@@ -495,7 +495,7 @@ export default function App() {
                 <strong>{heroOil.acc}</strong>
               </div>
               <a
-                href={`/attar/${slugify(heroOil.name)}/`}
+                href={`/attar/${oilSlug(heroOil)}/`}
                 className="flacon-stage"
                 ref={stageRef as unknown as React.RefObject<HTMLAnchorElement>}
                 onClick={(e) => openModal(heroOil, e)}
@@ -561,13 +561,13 @@ export default function App() {
                 if (!o) return null;
                 return (
                   <div key={id} className="shelf-card">
-                    <a href={`/attar/${slugify(o.name)}/`} className="shelf-m" onClick={(e) => openModal(o, e)}>
+                    <a href={`/attar/${oilSlug(o)}/`} className="shelf-m" onClick={(e) => openModal(o, e)}>
                       <img src={mediaUrl(o.img)} alt={`${inspiredName(o.name)} attar price in Bangladesh`} loading="lazy" decoding="async" />
                     </a>
                     <div>
                       <small>{famLabels[o.family]}</small>
                       <h4>
-                        <a href={`/attar/${slugify(o.name)}/`} onClick={(e) => openModal(o, e)}>{o.name}</a>
+                        <a href={`/attar/${oilSlug(o)}/`} onClick={(e) => openModal(o, e)}>{o.name}</a>
                       </h4>
                       <div className="shelf-row">
                         <b className="tab">{fmtTaka(oilPrice(o, size), lang)}</b>
@@ -611,7 +611,7 @@ export default function App() {
                 <article key={id} className="v-slide">
                   <div className="v-slide__num">{String(i + 1).padStart(2, '0')} / {famLabels[o.family]}</div>
                   <a
-                    href={`/attar/${slugify(o.name)}/`}
+                    href={`/attar/${oilSlug(o)}/`}
                     className="v-slide__m framed"
                     draggable={false}
                     onClick={(e) => {
@@ -833,7 +833,7 @@ export default function App() {
               {filteredOils.length ? (
                 filteredOils.map((o) => (
                   <article key={o.id} className="b-card">
-                    <a href={`/attar/${slugify(o.name)}/`} className="b-media" onClick={(e) => openModal(o, e)}>
+                    <a href={`/attar/${oilSlug(o)}/`} className="b-media" onClick={(e) => openModal(o, e)}>
                       <img src={mediaUrl(o.img)} alt={`${inspiredName(o.name)} attar price in Bangladesh`} loading="lazy" decoding="async" />
                       <span className="b-tag">{famLabels[o.family]}</span>
                       <button type="button" className={`fav-btn ${favs.includes(o.id) ? 'active' : ''}`} onClick={(e) => toggleFav(o.id, e)} aria-label={`Save ${o.name}`}>♥</button>
@@ -841,7 +841,7 @@ export default function App() {
                     <div className="b-body">
                       <div className="b-top">
                         <h3 className="b-name">
-                          <a href={`/attar/${slugify(o.name)}/`} onClick={(e) => openModal(o, e)}>{o.name}</a>
+                          <a href={`/attar/${oilSlug(o)}/`} onClick={(e) => openModal(o, e)}>{o.name}</a>
                         </h3>
                         <span className="b-price tab">{fmtTaka(oilPrice(o, size), lang)}</span>
                       </div>
@@ -1124,7 +1124,7 @@ export default function App() {
                 </div>
                 <RadarChart values={modalOil.r} size={156} lang={lang} />
               </div>
-              <div className="m-vessel-note">{t.modalBottleNote}</div><RelatedOils oil={modalOil} lang={lang} onOpen={(o) => openModal(o)} /><StickyBuyBar label={`${modalOil.name} · ${modalSize}`} price={fmtTaka(oilPrice(modalOil, modalSize), lang)} lang={lang} onAdd={() => { addBag(modalOil.id, modalOil.name, modalSize, oilPrice(modalOil, modalSize)); closeModal(); setBagOpen(true); }} />
+              <div className="m-vessel-note">{modalOil.disclaimer ? modalOil.disclaimer + ' ' : ''}{t.modalBottleNote}</div><RelatedOils oil={modalOil} lang={lang} onOpen={(o) => openModal(o)} /><StickyBuyBar label={`${modalOil.name} · ${modalSize}`} price={fmtTaka(oilPrice(modalOil, modalSize), lang)} lang={lang} onAdd={() => { addBag(modalOil.id, modalOil.name, modalSize, oilPrice(modalOil, modalSize)); closeModal(); setBagOpen(true); }} />
               <div className="m-sz">
                 <div className="m-sz-b">
                   {(['3ML', '6ML', '12ML'] as SizeKey[]).map((s) => (
@@ -1135,7 +1135,7 @@ export default function App() {
               </div>
               <div style={{ marginTop: 'auto', paddingTop: '1.15rem', display: 'flex', gap: '.55rem', flexWrap: 'wrap' }}>
                 <button type="button" className="btn btn--gold" style={{ flex: 1 }} onClick={() => { addBag({ id: modalOil.id, n: modalOil.name, v: modalSize, p: oilPrice(modalOil, modalSize) }); closeModal(); setBagOpen(true); }}>{t.addToBag}</button>
-                <a href={`https://wa.me/${WA}?text=${encodeURIComponent(`Assalamu Alaikum! I want to order ${modalOil.name} (${modalSize}) - ${fmtTaka(oilPrice(modalOil, modalSize))} from sharifiattar.com/attar/${slugify(modalOil.name)}/`)}`} target="_blank" rel="noopener noreferrer" className="btn btn--ghost-dk" style={{ color: 'var(--ivory)' }}>WhatsApp Order</a><a href={`${SB}${modalOil.id}`} target="_blank" rel="noopener noreferrer" className="btn btn--ghost-dk" style={{ color: 'var(--ivory-2)', borderColor: 'rgba(247,241,229,.22)' }}>{t.pathaoShop}</a>
+                <a href={`https://wa.me/${WA}?text=${encodeURIComponent(`Assalamu Alaikum! I want to order ${modalOil.name} (${modalSize}) - ${fmtTaka(oilPrice(modalOil, modalSize))} from sharifiattar.com/attar/${oilSlug(modalOil)}/`)}`} target="_blank" rel="noopener noreferrer" className="btn btn--ghost-dk" style={{ color: 'var(--ivory)' }}>WhatsApp Order</a><a href={`${SB}${modalOil.id}`} target="_blank" rel="noopener noreferrer" className="btn btn--ghost-dk" style={{ color: 'var(--ivory-2)', borderColor: 'rgba(247,241,229,.22)' }}>{t.pathaoShop}</a>
               </div>
             </div>
           </div>
