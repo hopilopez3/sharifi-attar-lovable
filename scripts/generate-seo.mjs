@@ -7,7 +7,7 @@ const DIST = path.resolve('dist');
 const CATALOG_PATH = path.resolve('src/data/catalog.ts');
 const TODAY = new Date().toISOString().slice(0, 10);
 const TIER = { 299: { '3ML': 299, '6ML': 499, '12ML': 899 }, 349: { '3ML': 349, '6ML': 599, '12ML': 1099 }, 449: { '3ML': 449, '6ML': 799, '12ML': 1399 }, 599: { '3ML': 599, '6ML': 999, '12ML': 1800 } };
-const INSPIRED = new Set(['Baccarat Rouge','Tygar','Khamrah','Hugo Boss','Versace Eros','Prada Paradoxe','Paris Hilton Style','Dunhill Desire','Althair','Vibrato','Pacific Chill','Silver Mountain','Most Wanted','Madawi']);
+const INSPIRED = new Set(['Tygar','Khamrah','Hugo Boss','Versace Eros','Prada Paradoxe','Paris Hilton Style','Dunhill Desire','Althair','Vibrato','Pacific Chill','Silver Mountain','Most Wanted','Madawi']);
 const slugify = (t) => t.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const disp = (name) => INSPIRED.has(name) ? `${name} Inspired` : name;
@@ -15,13 +15,13 @@ const tk = (n) => `৳${n.toLocaleString('en-IN')}`;
 
 function extractOils(src) {
   const oils = [];
-  const re = /\{\s*id:\s*'([^']+)',\s*name:\s*'([^']+)',\s*(?:p12:\s*(\d+),\s*)?img:\s*'([^']+)',\s*family:\s*'([^']+)',\s*tier:\s*(\d+),\s*acc:\s*'([^']+)',\s*top:\s*'([^']+)',\s*heart:\s*'([^']+)',\s*base:\s*'([^']+)',\s*long:\s*'([^']+)'/g;
+  const re = /\{\s*id:\s*'([^']+)',\s*name:\s*'([^']+)',\s*(?:p12:\s*(\d+),\s*)?img:\s*'([^']+)',\s*family:\s*'([^']+)',\s*tier:\s*(\d+),\s*acc:\s*'([^']+)',\s*top:\s*'([^']+)',\s*heart:\s*'([^']+)',\s*base:\s*'([^']+)',\s*long:\s*'([^']+)'(?:,\s*slug:\s*'([^']+)')?(?:,\s*alias:\s*'([^']+)')?(?:,\s*disclaimer:\s*'([^']+)')?/g;
   let m;
   while ((m = re.exec(src)) !== null) {
     const tier = Number(m[6]);
     const prices = { ...TIER[tier] };
     if (m[3]) prices['12ML'] = Number(m[3]);
-    oils.push({ id: m[1], name: m[2], img: m[4].startsWith('http') ? m[4] : CDN + m[4], family: m[5], tier, acc: m[7], top: m[8], heart: m[9], base: m[10], long: m[11], prices });
+    oils.push({ id: m[1], name: m[2], img: m[4].startsWith('http') ? m[4] : CDN + m[4], family: m[5], tier, acc: m[7], top: m[8], heart: m[9], base: m[10], long: m[11], slug: m[12], alias: m[13], disclaimer: m[14], prices });
   }
   return oils;
 }
@@ -97,11 +97,11 @@ function main() {
   const write = (dir, html) => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'index.html'), html); };
 
   for (const o of oils) {
-    const slug = slugify(o.name); const canonical = `${SITE}/attar/${slug}/`; const d = disp(o.name); const p = o.prices;
+    const slug = (o.slug || slugify(o.name)); const canonical = `${SITE}/attar/${slug}/`; const d = disp(o.name); const p = o.prices;
     const title = `${d} Attar Price in Bangladesh (${tk(p['3ML'])}) | Sharifi Attar BD`;
     const description = `${d} attar price in Bangladesh: 3ML ${tk(p['3ML'])}, 6ML ${tk(p['6ML'])}, 12ML ${tk(p['12ML'])}. 100% pure, alcohol-free. Cash on Delivery — Dhaka City ৳60, outside incl. Gazipur ৳120.`;
     const related = oils.filter((x) => x.id !== o.id && x.family === o.family).concat(oils.filter((x) => x.id !== o.id && x.family !== o.family)).slice(0, 3);
-    const faqs = oilFaqs(o);
+    const faqs = oilFaqs(o); if (o.alias) faqs.push([`Is ${o.name} also known as ${o.alias}?`, `Yes. ${o.name} is the same attar previously listed as ${o.alias}; only the display name has been corrected.`]); if (o.disclaimer) faqs.push([`Is ${o.name} an original designer perfume?`, o.disclaimer]);
     const content = `<main style="${style}"><nav><a href="/">Home</a> / <a href="/attar/">Attar Price in Bangladesh</a> / ${esc(d)}</nav>`
       + `<h1>${esc(d)} Attar Price in Bangladesh</h1>`
       + `<p>${esc(d)} attar price in Bangladesh is <strong>${tk(p['3ML'])} for 3ML</strong>, ${tk(p['6ML'])} for 6ML and ${tk(p['12ML'])} for 12ML at Sharifi Attar BD. It is a 100% pure, alcohol-free ${esc(o.family.toLowerCase())} attar oil with ${esc(o.acc.toLowerCase())} character, available with Cash on Delivery across Bangladesh.</p>`
@@ -170,7 +170,7 @@ function main() {
   ];
   const hubContent = `<main style="${style};max-width:1040px"><nav><a href="/">Home</a> / Attar Price in Bangladesh</nav>`
     + `<h1>Attar Price in Bangladesh</h1><p>Full Sharifi Attar BD price list, updated ${TODAY}. ${oils.length} 100% pure, alcohol-free attar oils in 3ML, 6ML and 12ML ornate pocket roll-on bottles, plus ${gifts.length} combo packs. ${deliveryText}</p>`
-    + `<h2>Single attar price list (BDT)</h2><table style="border-collapse:collapse;width:100%"><thead><tr><th align="left">Attar</th><th align="left">3ML</th><th align="left">6ML</th><th align="left">12ML</th></tr></thead><tbody>${oils.map((o) => `<tr><td><a href="/attar/${slugify(o.name)}/">${esc(disp(o.name))} attar price</a></td><td>${tk(o.prices['3ML'])}</td><td>${tk(o.prices['6ML'])}</td><td>${tk(o.prices['12ML'])}</td></tr>`).join('')}</tbody></table>`
+    + `<h2>Single attar price list (BDT)</h2><table style="border-collapse:collapse;width:100%"><thead><tr><th align="left">Attar</th><th align="left">3ML</th><th align="left">6ML</th><th align="left">12ML</th></tr></thead><tbody>${oils.map((o) => `<tr><td><a href="/attar/${(o.slug || slugify(o.name))}/">${esc(disp(o.name))} attar price</a></td><td>${tk(o.prices['3ML'])}</td><td>${tk(o.prices['6ML'])}</td><td>${tk(o.prices['12ML'])}</td></tr>`).join('')}</tbody></table>`
     + `<h2>Combo attar price list (BDT)</h2><table style="border-collapse:collapse;width:100%"><thead><tr><th align="left">Combo</th><th align="left">Options and price</th></tr></thead><tbody>${gifts.map((g) => `<tr><td><a href="/attar/combo-${slugify(g.name)}/">${esc(g.name)} combo attar price</a></td><td>${g.vars.map((v) => `${esc(v.l)} ${tk(v.p)}`).join(' · ')}</td></tr>`).join('')}</tbody></table>`
     + `<section lang="bn"><h2>বাংলাদেশে আতরের দাম</h2><p>আতরের দাম কত? উপরের টেবিলে সব আতর ও কম্বোর দাম দেওয়া আছে। ঢাকা সিটিতে ডেলিভারি ৳60 (২ দিন), ঢাকা সিটির বাইরে গাজীপুর/শহরতলিসহ ৳120 (৩ দিন)। ক্যাশ অন ডেলিভারি।</p></section>`
     + faqHtml(hubFaqs) + `<p><a href="/#faq">Attar buying guide and FAQ</a> · <a href="/track-order/">Track your order</a></p></main>`;
