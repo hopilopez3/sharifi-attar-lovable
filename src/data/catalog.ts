@@ -612,9 +612,9 @@ export const I18N: Record<LangKey, Record<string, string>> = {
 };
 
 export const VESSEL_IMAGES: Record<SizeKey, string> = {
-  '3ML': '/images/bottle_3ml_ornate.webp',
-  '6ML': '/images/bottle_6ml_ornate.webp',
-  '12ML': '/images/bottle_12ml_ornate.webp',
+  '3ML': '/images/bottle_3ml_emerald.webp',
+  '6ML': '/images/bottle_6ml_purple.webp',
+  '12ML': '/images/bottle_12ml_ruby.webp',
 };
 
 export function mediaUrl(img: string): string {
