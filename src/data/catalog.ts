@@ -6,6 +6,9 @@ export type LangKey = 'en' | 'bn';
 export interface Oil {
   id: string;
   name: string;
+  slug?: string;
+  alias?: string;
+  disclaimer?: string;
   img: string;
   family: FamilyKey;
   tier: 299 | 349 | 449 | 599;  p12?: number;
@@ -55,7 +58,7 @@ export function slugify(text: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-export const TIER: Record<Oil['tier'], Record<SizeKey, number>> = {
+export const oilSlug = (o: Oil): string => o.slug ?? slugify(o.name); export const TIER: Record<Oil['tier'], Record<SizeKey, number>> = {
   299: { '3ML': 299, '6ML': 499, '12ML': 899 },
   349: { '3ML': 349, '6ML': 599, '12ML': 1099 },
   449: { '3ML': 449, '6ML': 799, '12ML': 1399 },
@@ -632,3 +635,4 @@ export function fmtTaka(n: number, lang: LangKey = 'en'): string {
   const formatted = '৳' + n.toLocaleString('en-IN');
   return lang === 'bn' ? toBnNum(formatted) : formatted;
 }
+  slug?: string;  alias?: string;  
