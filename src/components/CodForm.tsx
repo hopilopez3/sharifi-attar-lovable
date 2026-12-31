@@ -69,7 +69,7 @@ export function CodForm({ bag, waMessage, subtotal, onDelivery, onSuccess }: Pro
   const city = useMemo(() => cities.find((c) => c.id === cityId), [cities, cityId]);
   const zone = useMemo(() => city?.zones.find((z) => z.id === zoneId), [city, zoneId]);
   const area = useMemo(() => zone?.areas.find((x) => x.id === areaId), [zone, areaId]);
-  const fee = city ? (/^dhaka$/i.test(city.name.trim()) ? 60 : 120) : null;
+  const fee = subtotal >= 2500 ? 0 : city ? (/^dhaka$/i.test(city.name.trim()) ? 60 : 120) : null;
   useEffect(() => { onDelivery(fee, city?.name || ''); }, [fee, city?.name]);
   const onAddress = (value: string) => {
     setAddress(value);
