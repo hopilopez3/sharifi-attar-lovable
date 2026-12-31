@@ -1071,7 +1071,7 @@ export default function App() {
       {/* Order Bag Drawer */}
       <aside className={`drawer ${bagOpen ? 'open' : ''}`}>
         <div className="drawer__h"><h2>{t.bagTitle}</h2><button type="button" className="x-btn" onClick={() => setBagOpen(false)} aria-label="Close bag">✕</button></div>
-        <div className="drawer__list">
+        <details className="bag-details"><summary>{bagCount} {lang === 'bn' ? 'টি আইটেম' : 'items'} · {fmtTaka(bagSub, lang)} — {lang === 'bn' ? 'দেখুন / লুকান' : 'view items'}</summary><div className="drawer__list">
           {!bag.length ? (
             <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--ink-m)' }}>
               <p style={{ fontFamily: 'var(--serif)', fontSize: '1.4rem', color: 'var(--ink)' }}>{t.bagEmpty}</p>
@@ -1093,7 +1093,7 @@ export default function App() {
           ))}
         </div>
         {bag.length > 0 && (
-          <div className="drawer__f"><div>
+          </details><div className="drawer__f"><div>
 
 
 
