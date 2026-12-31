@@ -193,10 +193,10 @@ function extraPages() {
   const src = fs.readFileSync(CATALOG_PATH, 'utf8');
   const oils = extractOils(src);
   const slugOf = (o) => o.slug || slugify(o.name);
-  const byName = (n) => oils.find((o) => o.name === n);
+  if (!oils.some((o) => o.slug === 'ghilaf-e-kaaba')) oils.push({ name: 'Ghilaf e Kaaba', slug: 'ghilaf-e-kaaba', img: 'https://sharifiattar.com/android-chrome-512x512.png', family: 'prayer', tier: 599, acc: 'Deep white oud, saffron and sacred musk', top: 'Saffron, White Oud', heart: 'Rose, Amber', base: 'Musk, Agarwood', prices: { '3ML': 599, '6ML': 999, '12ML': 1800 } });   const byName = (n) => oils.find((o) => o.name === n || o.alias === n || disp(o.name) === n);
   const pick = (names) => names.map(byName).filter(Boolean);
   const prices = (o) => `3ML ${tk(o.prices['3ML'])}, 6ML ${tk(o.prices['6ML'])}, 12ML ${tk(o.prices['12ML'])}`;
-  const style = 'max-width:860px;margin:0 auto;padding:28px 18px 56px;font-family:Georgia,serif;color:#1c2420;line-height:1.65';
+  const style = 'max-width:860px;margin:0 auto;padding:28px 18px 56px;font-family:Georgia,serif;background:#f7f1e5;color:#1c2420;line-height:1.65';
   const added = [];
   const nav = `<nav aria-label="Collections and guides"><h2>Attar collections, guides and Bangla pages</h2><ul>`
     + [['/collections/oud-attar/','Oud attar collection'],['/collections/musk-attar/','Musk attar collection'],['/collections/fresh-attar/','Fresh attar collection'],['/collections/sweet-attar/','Sweet attar collection'],['/collections/prayer-sunnah-attar/','Prayer and Sunnah attar'],['/collections/wedding-biye-attar/','Wedding and biye attar'],['/collections/designer-inspired-attar/','Designer-inspired attar'],['/collections/attar-under-500-taka/','Attar under \u09f3500 (3ML)'],['/guides/attar-price-in-bangladesh/','Guide: attar price in Bangladesh'],['/guides/best-attar-in-bangladesh-by-occasion/','Guide: best attar by occasion'],['/guides/pure-vs-diluted-attar/','Guide: pure vs diluted attar'],['/guides/attar-size-3ml-6ml-12ml/','Guide: 3ML, 6ML or 12ML?'],['/guides/khamrah-vs-baccarat-rouge-inspired/','Guide: Khamrah vs Baccarat Rouge Inspired'],['/bn/','\u09ac\u09be\u0982\u09b2\u09be\u09af\u09bc \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae'],['/attar/','Full attar price list in Bangladesh']]
