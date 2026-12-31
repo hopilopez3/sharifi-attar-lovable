@@ -562,7 +562,7 @@ export default function App() {
                 return (
                   <div key={id} className="shelf-card">
                     <a href={`/attar/${slugify(o.name)}/`} className="shelf-m" onClick={(e) => openModal(o, e)}>
-                      <img src={mediaUrl(o.img)} alt={`Sharifi Attar ${o.name}`} loading="lazy" decoding="async" />
+                      <img src={mediaUrl(o.img)} alt={`${inspiredName(o.name)} attar price in Bangladesh`} loading="lazy" decoding="async" />
                     </a>
                     <div>
                       <small>{famLabels[o.family]}</small>
@@ -622,7 +622,7 @@ export default function App() {
                       openModal(o, e);
                     }}
                   >
-                    <img src={mediaUrl(o.img)} alt={`Sharifi Attar ${o.name}`} draggable={false} loading="lazy" decoding="async" />
+                    <img src={mediaUrl(o.img)} alt={`${inspiredName(o.name)} attar price in Bangladesh`} draggable={false} loading="lazy" decoding="async" />
                     <div className="v-slide__ov" />
                     <div className="v-slide__info">
                       <div><h3>{o.name}</h3><small>{o.long} · {size}</small></div>
