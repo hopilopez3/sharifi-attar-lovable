@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { fmtTaka, GIFTS, GiftSet, LangKey, mediaUrl, Oil, OILS, oilPrice, slugify } from '../data/catalog';
 
-export const comboPath = (g: GiftSet) => `/attar/combo-${slugify(g.name)}/`;
+export const comboPath = (g: GiftSet) => `/attar/combo-${slugify(g.name)}/`; export const INSPIRED = new Set(['Baccarat Rouge','Tygar','Khamrah','Hugo Boss','Versace Eros','Prada Paradoxe','Paris Hilton Style','Dunhill Desire','Althair','Vibrato','Pacific Chill','Silver Mountain','Most Wanted','Madawi']); export const inspiredName = (name: string) => INSPIRED.has(name) ? `${name} Inspired` : name;
 
 export function findGiftFromUrl(): GiftSet | null {
   try {
@@ -76,8 +76,8 @@ function relatedOils(oil: Oil): Oil[] {
 export function RelatedOils({ oil, lang, onOpen }: { oil: Oil; lang: LangKey; onOpen: (o: Oil) => void }) {
   return (<div className="related"><h3>{lang === 'bn' ? 'আপনার আরও পছন্দ হতে পারে' : 'You may also like'}</h3><div className="related__grid">
     {relatedOils(oil).map((o) => (<button key={o.id} type="button" className="related__card" onClick={() => onOpen(o)}>
-      <img src={mediaUrl(o.img)} alt={`Sharifi Attar ${o.name}`} loading="lazy" decoding="async" />
-      <span><strong>{o.name}</strong><small>{lang === 'bn' ? 'শুরু ' : 'from '}{fmtTaka(oilPrice(o, '3ML'), lang)}</small></span>
+      <img src={mediaUrl(o.img)} alt={`${inspiredName(o.name)} attar price in Bangladesh`} loading="lazy" decoding="async" />
+      <span><strong>{inspiredName(o.name)}</strong><small>{lang === 'bn' ? 'শুরু ' : 'from '}{fmtTaka(oilPrice(o, '3ML'), lang)}</small></span>
     </button>))}
   </div></div>);
 }
@@ -91,7 +91,7 @@ export function RelatedGifts({ gift, lang, onOpenGift, onOpenOil }: { gift: Gift
       <span><strong>{g.name}</strong><small>{lang === 'bn' ? 'শুরু ' : 'from '}{fmtTaka(Math.min(...g.vars.map((v) => v.p)), lang)}</small></span>
     </button>))}
     <button type="button" className="related__card" onClick={() => onOpenOil(single)}>
-      <img src={mediaUrl(single.img)} alt={`Sharifi Attar ${single.name}`} loading="lazy" decoding="async" />
+      <img src={mediaUrl(single.img)} alt={`${inspiredName(single.name)} attar price in Bangladesh`} loading="lazy" decoding="async" />
       <span><strong>{single.name}</strong><small>{lang === 'bn' ? 'শুরু ' : 'from '}{fmtTaka(oilPrice(single, '3ML'), lang)}</small></span>
     </button>
   </div></div>);
