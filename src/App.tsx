@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BrandMark } from './components/BrandMark';
-import { CodForm } from './components/CodForm'; import { comboPath, findGiftFromUrl, RelatedGifts, RelatedOils, StickyBuyBar, TrackOrderPage, TrustStrip } from './components/Features'; import { RadarChart } from './components/RadarChart';
+import { CodForm } from './components/CodForm'; import { comboPath, findGiftFromUrl, inspiredName, RelatedGifts, RelatedOils, StickyBuyBar, TrackOrderPage, TrustStrip } from './components/Features'; import { RadarChart } from './components/RadarChart';
 
 import {
   BagItem,
@@ -1111,7 +1111,7 @@ export default function App() {
         <div className="modal open" role="dialog" aria-modal="true" aria-label={modalOil.name} onClick={(e) => { if (e.target === e.currentTarget) closeModal(); setModalGift(null); }}>
           <div className="m-card">
             <button type="button" className="x-btn m-x" onClick={closeModal} aria-label="Close modal">✕</button>
-            <div className="m-media"><img src={mediaUrl(modalOil.img)} alt={`Sharifi Attar ${modalOil.name}`} /></div>
+            <div className="m-media"><img src={mediaUrl(modalOil.img)} alt={`${inspiredName(modalOil.name)} attar price in Bangladesh`} /></div>
             <div className="m-body">
               <span className="eyebrow eyebrow--bare">{famLabels[modalOil.family]} · {modalOil.long}</span>
               <h2 className="m-title">{modalOil.name}</h2>
