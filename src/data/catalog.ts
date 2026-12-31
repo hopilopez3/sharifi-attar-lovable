@@ -586,7 +586,7 @@ export const I18N: Record<LangKey, Record<string, string>> = {
     ftrExplore: 'দেখুন',
     ftrPolicies: 'নীতিমালা',
     ftrConnect: 'যোগাযোগ',
-    ftrRights: '© ২০২৬ শরীফি আতর বিডি। সর্বস্বত্ব সংরক্ষিত।',
+    ftrRights: `© ${toBnNum(new Date().getFullYear())} শরীফি আতর বিডি। সর্বস্বত্ব সংরক্ষিত।`,
     viewBag: 'ব্যাগ দেখুন',
     items: 'টি পণ্য',
     item: 'টি পণ্য',
