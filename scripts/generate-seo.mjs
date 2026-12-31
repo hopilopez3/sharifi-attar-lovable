@@ -37,7 +37,7 @@ function extractGifts(src) {
     while ((v = vre.exec(m[6])) !== null) vars.push({ l: v[1], p: Number(v[2]) });
     gifts.push({ id: m[1], name: m[2], img: m[3].startsWith('http') ? m[3] : CDN + m[3], occ: m[4], inc: m[5], vars });
   }
-  return gifts;
+  return [...new Map(gifts.map(g=>[g.id,g])).values()];
 }
 
 const shipping = [
@@ -65,7 +65,7 @@ function buildHtml(template, { title, description, canonical, image, schema, con
   html = canRe.test(html) ? html.replace(canRe, `<link rel="canonical" href="${canonical}" />`) : html.replace('</head>', `<link rel="canonical" href="${canonical}" /></head>`);
   const ld = Array.isArray(schema) ? schema : [schema];
   html = html.replace('</head>', ld.map((s) => `<script type="application/ld+json">${JSON.stringify(s)}</script>`).join('') + '</head>');
-  if (content) html = html.replace('<div id="root"></div>', `<div id="root">${content}</div>`);
+  if (content) { const nav = `<header style="position:sticky;top:0;z-index:50;background:#06231b;color:#f3e9d2;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-family:Georgia,serif"><a href="/" style="color:#d4af37;font-weight:700;text-decoration:none">Sharifi Attar BD</a><nav style="display:flex;flex-wrap:wrap;gap:10px 14px;font-size:14px"><a style="color:inherit" href="/#occasions">Occasions</a><a style="color:inherit" href="/#vault">Vault</a><a style="color:inherit" href="/#layering">Layering</a><a style="color:inherit" href="/#collection">Collection</a><a style="color:inherit" href="/#combo">Combo</a><a style="color:inherit" href="/#faq">FAQ</a><a style="color:inherit" href="/track-order/">Track</a><a style="color:inherit" href="/?search=1">Search</a><a style="color:inherit" href="/?bag=1">Bag</a></nav></header>`; const foot = `<footer style="background:#06231b;color:#f3e9d2;padding:24px 16px;font-family:Georgia,serif;font-size:14px"><p>Free delivery on orders ৳2,500+ · সারাদেশে ক্যাশ অন ডেলিভারি</p><p><a style="color:#d4af37" href="/guides/best-attar-in-bangladesh-by-occasion/">Attar guides</a> · <a style="color:#d4af37" href="/return-policy/">Return policy / রিটার্ন নীতি</a> · <a style="color:#d4af37" href="mailto:info@sharifiattar.com">info@sharifiattar.com</a></p><p>© ${new Date().getFullYear()} Sharifi Attar BD</p></footer>`; html = html.replace('<div id="root"></div>', `<div id="root">${nav}<main style="max-width:860px;margin:0 auto;padding:24px 16px;font-family:Georgia,serif;line-height:1.7">${content}</main>${foot}</div>`); }
   return html;
 }
 
