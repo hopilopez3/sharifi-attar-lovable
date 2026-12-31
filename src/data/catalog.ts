@@ -167,7 +167,7 @@ export const OCCASIONS: Record<LangKey, { key: OccasionKey; num: string; title: 
   ],
 };
 
-export const GIFTS: GiftSet[] = [
+export const GIFTS: GiftSet[] = [ { id:'PP9VZ6TQ', name:'All-Rounder Discovery Pack', img:'media/all-rounder-discovery-pack.jpg', occ:'Try 5 signature scents · 5 × 3ML', inc:'Sultan, Khamrah, Bleu de Chanel, Sauvage & Vanilla — 3ML each', vars:[{l:'5 × 3ML',p:1499,o:1999,s:'SB+PP9VZ6TQ'}] },
   { id: '65CHH70F', name: 'Designer Luxury Trio', img: 'b0984da5-029e-4ca0-a1e7-2e0ded527b5f.webp', occ: 'Modern Luxury', inc: 'Baccarat Rouge Inspired + Hugo Boss + Pacific Chill', vars: [{ l: '3 × 3ML', p: 1149, o: 1347, s: '-15%' }] },
   { id: 'P9SGMBWN', name: 'Sunnah Ramadan Trio', img: 'e08f86e6-f936-428f-a4a9-f902c9923d0a.webp', occ: 'Prayer & Heritage', inc: 'Khilaf-e-Kaba + Arabian Oud + Jannatul Ferdous', vars: [{ l: '3 × 3ML', p: 1299, o: 1497, s: '-13%' }] },
   { id: '9PKOBQ7S', name: 'Biye Night Party Duo', img: '65dfbca6-25b2-4ca0-bbcb-e5d94816db4e.jpg', occ: 'Weddings & Events', inc: 'Vampire Blood + Musk Amber', vars: [{ l: '2 × 3ML', p: 799, o: 898, s: '-11%' }, { l: '2 × 6ML', p: 1399, o: 1598, s: '-12%' }] },
@@ -417,7 +417,7 @@ export const I18N: Record<LangKey, Record<string, string>> = {
     ftrExplore: 'Explore',
     ftrPolicies: 'Policies',
     ftrConnect: 'Connect',
-    ftrRights: '© 2026 Sharifi Attar BD. All rights reserved.',
+    ftrRights: `© ${new Date().getFullYear()} Sharifi Attar BD. All rights reserved.`,
     viewBag: 'View Bag',
     items: 'items',
     item: 'item',
