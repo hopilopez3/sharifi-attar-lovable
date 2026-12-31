@@ -54,7 +54,7 @@ export function CodForm({ bag, waMessage, subtotal, onDelivery, onSuccess }: Pro
   const [detected, setDetected] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [done, setDone] = useState('');
+  const [done, setDone] = useState(''); const [trackUrl, setTrackUrl] = useState('');
   const keyRef = useRef('');
   if (!keyRef.current) keyRef.current = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`).replace(/[^A-Za-z0-9_-]/g, '');
   useEffect(() => {
@@ -93,18 +93,18 @@ export function CodForm({ bag, waMessage, subtotal, onDelivery, onSuccess }: Pro
       const d = await res.json().catch(() => null);
       if (!res.ok || !d?.ok) throw new Error(d?.error || 'Pathao could not accept the order. Please send it on WhatsApp instead.');
       setDone(`Order placed${d.orderId ? ` (Pathao ${d.orderId})` : ''}. Reference ${d.merchantOrderId}. Pay ৳${d.total} on delivery.` + (d.emailStatus === 'sent' ? ` Digital receipt sent to ${cleanEmail}.` : cleanEmail ? ' Receipt email could not be sent — please WhatsApp us if you need it.' : ''));
-      onSuccess();
+      setTrackUrl(d.trackingUrl || ''); onSuccess();
     } catch (err) { setError(err instanceof Error ? err.message : 'Order failed. Please send it on WhatsApp instead.'); }
     finally { setBusy(false); }
   };
-  if (done) return <div role="status" style={{ marginTop: '1rem', padding: '.9rem', borderRadius: 10, background: '#e7f4ec', color: '#14532d', fontSize: '.9rem', lineHeight: 1.5 }}>{done}</div>;
+  if (done) return <div role="status" style={{ marginTop: '1rem', padding: '.9rem', borderRadius: 10, background: '#e7f4ec', color: '#14532d', fontSize: '.9rem', lineHeight: 1.5 }}><p style={{ margin: 0 }}>{done}</p>{trackUrl && <a href={trackUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: '.7rem', padding: '.55rem 1rem', borderRadius: 999, background: '#14532d', color: '#fff', fontWeight: 700, textDecoration: 'none' }}>Track your order</a>}</div>;
   return (
     <form onSubmit={submit} style={{ marginTop: '1rem', borderTop: '1px solid rgba(0,0,0,.12)', paddingTop: '.4rem' }}>
       <h3 style={{ margin: '.4rem 0 0', fontSize: '1rem' }}>Cash on delivery order</h3>
       <label style={label}>Full name<input style={input} value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" /></label>
       <label style={label}>Mobile number<input style={input} value={phone} onChange={(e) => setPhone(e.target.value)} required inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" /></label>
-      <label style={label}>Email (optional) — get a digital receipt<input style={input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" /></label>
-      <p style={{ fontSize: '.76rem', color: '#667', margin: '.25rem 0 0' }}>Only used for your receipt. Leave empty to order without email.</p>
+      <label style={label}>Email (optional) — get digital receipt & order tracking<input style={input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" /></label>
+      <p style={{ fontSize: '.76rem', color: '#667', margin: '.25rem 0 0' }}>Only used for your receipt and order tracking. Leave empty to order without email.</p>
       <label style={label}>Full address<textarea style={input} value={address} onChange={(e) => onAddress(e.target.value)} required rows={3} autoComplete="street-address" placeholder="House, road, area, district — e.g. Shop 95 Bashundhara City, Panthapath, Dhaka" /></label>
       {detected && <p style={{ fontSize: '.82rem', color: '#14532d', margin: '.35rem 0 0' }}>{detected}</p>}
       <label style={label}>District / city<select style={input} value={cityId} required onChange={(e) => { setManual(true); setCityId(Number(e.target.value)); setZoneId(0); setAreaId(0); setDetected(''); }}>
