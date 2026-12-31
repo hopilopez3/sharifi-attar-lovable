@@ -131,9 +131,9 @@ export default function App() {
 
   useEffect(() => {
     if (modalOil) {
-      document.title = `${modalOil.name} Pure Attar Oil (${fmtTaka(oilPrice(modalOil, modalSize))}) | Sharifi Attar BD`;
+      document.title = `${inspiredName(modalOil.name)} Attar Price in Bangladesh (${fmtTaka(oilPrice(modalOil, '3ML'))}) | Sharifi Attar BD`;
     } else {
-      document.title = window.location.pathname.replace(/\/+$/, '') === '/attar' ? 'All 34 Pure Attar Oils in Bangladesh | Sharifi Attar BD' : lang === 'bn' ? DEFAULT_TITLE_BN : DEFAULT_TITLE_EN;
+      document.title = window.location.pathname.replace(/\/+$/, '') === '/attar' ? 'Attar Price in Bangladesh — Full Price List | Sharifi Attar BD' : lang === 'bn' ? DEFAULT_TITLE_BN : DEFAULT_TITLE_EN;
     }
   }, [modalOil, modalSize, lang]); useEffect(() => { if (isTrack) document.title = lang === 'bn' ? 'অর্ডার ট্র্যাক করুন | শরীফি আতর বিডি' : 'Track Your Order | Sharifi Attar BD'; else if (modalGift && !modalOil) document.title = `${modalGift.name} | Sharifi Attar BD`; }, [isTrack, modalGift, modalOil, lang]);
 
@@ -834,7 +834,7 @@ export default function App() {
                 filteredOils.map((o) => (
                   <article key={o.id} className="b-card">
                     <a href={`/attar/${slugify(o.name)}/`} className="b-media" onClick={(e) => openModal(o, e)}>
-                      <img src={mediaUrl(o.img)} alt={`Sharifi Attar ${o.name} Pure Attar Oil`} loading="lazy" decoding="async" />
+                      <img src={mediaUrl(o.img)} alt={`${inspiredName(o.name)} attar price in Bangladesh`} loading="lazy" decoding="async" />
                       <span className="b-tag">{famLabels[o.family]}</span>
                       <button type="button" className={`fav-btn ${favs.includes(o.id) ? 'active' : ''}`} onClick={(e) => toggleFav(o.id, e)} aria-label={`Save ${o.name}`}>♥</button>
                     </a>
