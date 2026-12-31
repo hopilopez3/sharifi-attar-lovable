@@ -113,7 +113,7 @@ function main() {
       + `<h2>Delivery and Cash on Delivery</h2><p>${deliveryText}</p><h2>Bottle you receive</h2><p>${bottleText}</p>`
       + `<section lang="bn"><h2>${esc(o.name)} আতরের দাম</h2><p>${esc(o.name)} আতরের দাম কত? 3ML ${tk(p['3ML'])}, 6ML ${tk(p['6ML'])}, 12ML ${tk(p['12ML'])}। এটি ১০০% খাঁটি, অ্যালকোহল-মুক্ত আতর। ঢাকা সিটিতে ডেলিভারি ৳60 (২ দিন), ঢাকা সিটির বাইরে গাজীপুর/শহরতলিসহ ৳120 (৩ দিন)। ক্যাশ অন ডেলিভারি।</p></section>`
       + faqHtml(faqs)
-      + `<h2>Related attars</h2><ul>${related.map((r) => `<li><a href="/attar/${slugify(r.name)}/">${esc(disp(r.name))} attar price in Bangladesh — from ${tk(r.prices['3ML'])}</a></li>`).join('')}</ul>`
+      + `<h2>Related attars</h2><ul>${related.map((r) => `<li><a href="/attar/${(r.slug || slugify(r.name))}/">${esc(disp(r.name))} attar price in Bangladesh — from ${tk(r.prices['3ML'])}</a></li>`).join('')}</ul>`
       + `<p><a href="/attar/">See the full attar price list in Bangladesh</a> · <a href="/attar/combo-designer-luxury-trio/">Designer Luxury Trio combo price</a> · <a href="/#faq">Attar buying guide and FAQ</a> · <a href="/track-order/">Track your order</a></p></main>`;
     const schema = [
       { '@context': 'https://schema.org', '@type': 'Product', name: `${d} Attar Oil`, description, image: [o.img, `${SITE}/images/bottle_3ml_emerald.webp`], brand: { '@type': 'Brand', name: 'Sharifi Attar BD' }, category: 'Attar Oil', sku: o.id, offers: ['3ML', '6ML', '12ML'].map((s) => offer(`${d} ${s}`, p[s], canonical)) },
@@ -148,7 +148,7 @@ function main() {
       + `<h2>Delivery and Cash on Delivery</h2><p>${deliveryText}</p><h2>Bottles you receive</h2><p>${bottleText}</p>`
       + `<section lang="bn"><h2>${esc(g.name)} কম্বোর দাম</h2><p>দাম কত? ${g.vars.map((v) => `${esc(v.l)} ${tk(v.p)}`).join(', ')}। ঢাকা সিটিতে ডেলিভারি ৳60 (২ দিন), ঢাকা সিটির বাইরে গাজীপুর/শহরতলিসহ ৳120 (৩ দিন)। ক্যাশ অন ডেলিভারি।</p></section>`
       + faqHtml(faqs)
-      + `<h2>Related combos and attars</h2><ul>${gifts.filter((x) => x.id !== g.id).slice(0, 3).map((r) => `<li><a href="/attar/combo-${slugify(r.name)}/">${esc(r.name)} combo attar price in Bangladesh — from ${tk(Math.min(...r.vars.map((v) => v.p)))}</a></li>`).join('')}${oils.slice(0, 2).map((r) => `<li><a href="/attar/${slugify(r.name)}/">${esc(disp(r.name))} attar price in Bangladesh — from ${tk(r.prices['3ML'])}</a></li>`).join('')}</ul>`
+      + `<h2>Related combos and attars</h2><ul>${gifts.filter((x) => x.id !== g.id).slice(0, 3).map((r) => `<li><a href="/attar/combo-${(r.slug || slugify(r.name))}/">${esc(r.name)} combo attar price in Bangladesh — from ${tk(Math.min(...r.vars.map((v) => v.p)))}</a></li>`).join('')}${oils.slice(0, 2).map((r) => `<li><a href="/attar/${(r.slug || slugify(r.name))}/">${esc(disp(r.name))} attar price in Bangladesh — from ${tk(r.prices['3ML'])}</a></li>`).join('')}</ul>`
       + `<p><a href="/attar/">See the full attar price list in Bangladesh</a> · <a href="/#faq">Attar buying guide and FAQ</a> · <a href="/track-order/">Track your order</a></p></main>`;
     const schema = [
       { '@context': 'https://schema.org', '@type': 'Product', name: `${g.name} Combo Attar`, description, image: [g.img], brand: { '@type': 'Brand', name: 'Sharifi Attar BD' }, category: 'Attar Combo Pack', sku: g.id, offers: g.vars.map((v) => offer(`${g.name} ${v.l}`, v.p, canonical)) },
