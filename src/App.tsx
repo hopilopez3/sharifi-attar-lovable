@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BrandMark } from './components/BrandMark';
-import { CodForm } from './components/CodForm'; import { RadarChart } from './components/RadarChart';
+import { CodForm } from './components/CodForm'; import { comboPath, findGiftFromUrl, RelatedGifts, RelatedOils, StickyBuyBar, TrackOrderPage, TrustStrip } from './components/Features'; import { RadarChart } from './components/RadarChart';
 
 import {
   BagItem,
@@ -9,7 +9,7 @@ import {
   FAQ_ITEMS,
   FamilyKey,
   fmtTaka,
-  GIFTS,
+  GIFTS, GiftSet,
   HERO_CHIPS,
   I18N,
   LangKey,
@@ -66,7 +66,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<'feat' | 'asc' | 'desc'>('feat');
   const [size, setSize] = useState<SizeKey>('3ML');
-  const [delivery, setDelivery] = useState<{ fee: number | null; city: string }>({ fee: null, city: '' }); const [modalGift, setModalGift] = useState<(typeof GIFTS)[number] | null>(null); const [modalGiftVar, setModalGiftVar] = useState(0);
+  const [delivery, setDelivery] = useState<{ fee: number | null; city: string }>({ fee: null, city: '' }); const [modalGift, setModalGift] = useState<(typeof GIFTS)[number] | null>(null); const [modalGiftVar, setModalGiftVar] = useState(0); const [isTrack, setIsTrack] = useState(() => window.location.pathname.replace(/\/+$/, '') === '/track-order');
   const [lang, setLang] = useState<LangKey>(() => {
     try {
       const saved = localStorage.getItem('sh_v5_lang');
@@ -135,11 +135,11 @@ export default function App() {
     } else {
       document.title = window.location.pathname.replace(/\/+$/, '') === '/attar' ? 'All 34 Pure Attar Oils in Bangladesh | Sharifi Attar BD' : lang === 'bn' ? DEFAULT_TITLE_BN : DEFAULT_TITLE_EN;
     }
-  }, [modalOil, modalSize, lang]);
+  }, [modalOil, modalSize, lang]); useEffect(() => { if (isTrack) document.title = lang === 'bn' ? 'অর্ডার ট্র্যাক করুন | শরীফি আতর বিডি' : 'Track Your Order | Sharifi Attar BD'; else if (modalGift && !modalOil) document.title = `${modalGift.name} | Sharifi Attar BD`; }, [isTrack, modalGift, modalOil, lang]);
 
   useEffect(() => {
     const onPopState = () => {
-      setModalOil(findOilFromUrl());
+      setModalOil(findOilFromUrl()); setModalGift(findGiftFromUrl()); setIsTrack(window.location.pathname.replace(/\/+$/, '') === '/track-order');
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -152,9 +152,9 @@ export default function App() {
   }, [heroId]);
 
   useEffect(() => {
-    const overlay = bagOpen || cmdOpen || mobOpen || !!modalOil;
+    const overlay = bagOpen || cmdOpen || mobOpen || !!modalOil || !!modalGift;
     document.body.classList.toggle('no-scroll', overlay);
-  }, [bagOpen, cmdOpen, mobOpen, modalOil]);
+  }, [bagOpen, cmdOpen, mobOpen, modalOil, modalGift]);
 
   const closeModal = useCallback(() => {
     setModalOil(null);
@@ -338,7 +338,7 @@ export default function App() {
     setBagOpen(false);
     setCmdOpen(false);
     setMobOpen(false);
-    setModalOil(oil);
+    setModalGift(null); setModalOil(oil);
     setModalSize(size);
     try {
       const targetPath = `/attar/${slugify(oil.name)}/`;
@@ -348,7 +348,7 @@ export default function App() {
     } catch { /* ignore */ }
   };
 
-  const bagCount = bag.reduce((s, i) => s + i.q, 0);
+  const openGift = (g: GiftSet, idx = 0) => { setModalOil(null); setModalGift(g); setModalGiftVar(idx); window.history.pushState(null, '', comboPath(g)); }; const bagCount = bag.reduce((s, i) => s + i.q, 0);
   const bagSub = bag.reduce((s, i) => s + i.p * i.q, 0);
   const ship = delivery.fee;
   const bagTotal = bag.length ? bagSub + (ship || 0) : 0; const bagImg = (id: string) => { const o = OILS.find((x) => x.id === id); if (o) return mediaUrl(o.img); const g = GIFTS.find((x) => x.id === id); if (g) return mediaUrl(g.img); return mediaUrl('585f1520-ba1f-457d-8a57-8d84fff0033c.webp'); };
@@ -396,7 +396,7 @@ export default function App() {
               <li><a href="#layering">{t.navLayer}</a></li>
               <li><a href="#collection">{t.navCol}</a></li>
               <li><a href="#gifts">{t.navGifts}</a></li>
-              <li><a href="#faq">{t.navFaq}</a></li>
+              <li><a href="#faq">{t.navFaq}</a></li><li><a href="/track-order/">{lang === 'bn' ? 'অর্ডার ট্র্যাক' : 'Track Order'}</a></li>
             </ul>
           </nav>
           <div className="hdr__act">
@@ -443,11 +443,11 @@ export default function App() {
         <a href="#layering" onClick={() => setMobOpen(false)}>{t.navLayer}</a>
         <a href="#collection" onClick={() => setMobOpen(false)}>{t.navCol}</a>
         <a href="#gifts" onClick={() => setMobOpen(false)}>{t.navGifts}</a>
-        <a href="#faq" onClick={() => setMobOpen(false)}>{t.navFaq}</a>
+        <a href="#faq" onClick={() => setMobOpen(false)}>{t.navFaq}</a><a href="/track-order/">{lang === 'bn' ? 'অর্ডার ট্র্যাক' : 'Track Order'}</a>
         <a href="#boutique" onClick={() => setMobOpen(false)}>{t.navShowroom}</a>
       </div>
 
-      <main id="top">
+      {isTrack ? <TrackOrderPage lang={lang} /> : (<><main id="top">
         {/* 1. ROYAL ornate VELVET & MOLTEN GOLD HERO */}
         <section
           className="hero"
@@ -528,7 +528,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* 2. MARQUEE */}
+        <TrustStrip lang={lang} />{/* 2. MARQUEE */}
         <div className="marquee" aria-hidden="true">
           <div className="marquee__t">
             {[0, 1].map((dup) => (
@@ -924,7 +924,7 @@ export default function App() {
                     <div className="gf-card__bd">
                       <span className="gf-card__occ">{g.occ}</span>
                       <h3>
-                        <a href={`/combos/${slugify(g.name)}/`} onClick={(e) => { e.preventDefault(); setModalGift(g); setModalGiftVar(idx); }}>{g.name}</a>
+                        <a href={comboPath(g)} onClick={(e) => { e.preventDefault(); setModalGift(g); setModalGiftVar(idx); }}>{g.name}</a>
                       </h3>
                       <p>{g.inc}</p>
                       <div className="gf-foot">
@@ -1025,7 +1025,7 @@ export default function App() {
             </aside>
           </div>
         </section>
-      </main>
+      </main></>)}
 
       <footer className="ftr">
         <div className="wrap">
@@ -1038,11 +1038,11 @@ export default function App() {
               </div>
               <p style={{ marginTop: '.85rem', fontSize: '.85rem', color: 'var(--stone)', maxWidth: '34ch' }}>{t.ftrDesc}</p>
             </div>
-            <div className="ftr-col"><h4>{t.ftrExplore}</h4><ul><li><a href="#occasions">{t.navOcc}</a></li><li><a href="#vault">{t.navVault}</a></li><li><a href="#layering">{t.navLayer}</a></li><li><a href="#collection">{t.navCol}</a></li><li><a href="#faq">{t.navFaq}</a></li></ul></div>
+            <div className="ftr-col"><h4>{t.ftrExplore}</h4><ul><li><a href="#occasions">{t.navOcc}</a></li><li><a href="#vault">{t.navVault}</a></li><li><a href="#layering">{t.navLayer}</a></li><li><a href="#collection">{t.navCol}</a></li><li><a href="#faq">{t.navFaq}</a></li><li><a href="/track-order/">{lang === 'bn' ? 'অর্ডার ট্র্যাক' : 'Track Order'}</a></li></ul></div>
             <div className="ftr-col"><h4>{t.ftrPolicies}</h4><ul><li><a href="https://sharifiattar.pathao.shop/return-policy" target="_blank" rel="noopener noreferrer">Return Policy (EN / BN)</a></li><li><a href="https://sharifiattar.pathao.shop/refund-policy" target="_blank" rel="noopener noreferrer">Refund Policy (EN / BN)</a></li><li><a href="https://sharifiattar.pathao.shop" target="_blank" rel="noopener noreferrer">Pathao Shop Store</a></li></ul></div>
             <div className="ftr-col"><h4>{t.ftrConnect}</h4><ul><li><a href={`https://wa.me/${WA}`} target="_blank" rel="noopener noreferrer">WhatsApp · 01620413401</a></li><li><a href="https://facebook.com/sharifiattar" target="_blank" rel="noopener noreferrer">Facebook · @sharifiattar</a></li><li><a href="https://instagram.com/sharifiattar" target="_blank" rel="noopener noreferrer">Instagram · @sharifiattar</a></li><li><a href="https://www.youtube.com/@sharifiattar" target="_blank" rel="noopener noreferrer">YouTube · @sharifiattar</a></li></ul></div>
           </div>
-          <div className="ftr-bot"><span>{t.ftrRights} · <a href="mailto:info@sharifiattar.com">info@sharifiattar.com</a></span><span>Bashundhara City L1, Block C, Shop 95 · Panthapath, Dhaka 1215</span></div>
+          <div className="ftr-bot"><a href="/track-order/" style={{ color: 'var(--gold-hi)' }}>{lang === 'bn' ? 'অর্ডার ট্র্যাক করুন' : 'Track your order'}</a><span>{t.ftrRights} · <a href="mailto:info@sharifiattar.com">info@sharifiattar.com</a></span><span>Bashundhara City L1, Block C, Shop 95 · Panthapath, Dhaka 1215</span></div>
         </div>
       </footer>
 
@@ -1124,7 +1124,7 @@ export default function App() {
                 </div>
                 <RadarChart values={modalOil.r} size={156} lang={lang} />
               </div>
-              <div className="m-vessel-note">{t.modalBottleNote}</div>
+              <div className="m-vessel-note">{t.modalBottleNote}</div><RelatedOils oil={modalOil} lang={lang} onOpen={(o) => openModal(o)} /><StickyBuyBar label={`${modalOil.name} · ${modalSize}`} price={fmtTaka(oilPrice(modalOil, modalSize), lang)} lang={lang} onAdd={() => { addBag(modalOil.id, modalOil.name, modalSize, oilPrice(modalOil, modalSize)); closeModal(); setBagOpen(true); }} />
               <div className="m-sz">
                 <div className="m-sz-b">
                   {(['3ML', '6ML', '12ML'] as SizeKey[]).map((s) => (
@@ -1142,7 +1142,7 @@ export default function App() {
         </div>
       )}
 
-      {modalGift && (<div className="modal open" role="dialog" aria-modal="true" aria-label={modalGift.name} onClick={(e) => { if (e.target === e.currentTarget) setModalGift(null); }}><div className="m-card"><button type="button" className="x-btn m-x" onClick={() => setModalGift(null)} aria-label="Close modal">✕</button><div className="m-media"><img src={mediaUrl(modalGift.img)} alt={modalGift.name} /></div><div className="m-body"><span className="eyebrow eyebrow--bare">{modalGift.occ} · Combo Pack</span><h2 className="m-title">{modalGift.name}</h2><p style={{ marginTop: '.6rem', lineHeight: 1.6 }}>{modalGift.inc}</p><div className="m-sz"><div className="m-sz-b">{modalGift.vars.map((vv, vi) => (<button key={vv.l} type="button" className={vi === modalGiftVar ? 'active' : ''} onClick={() => setModalGiftVar(vi)}>{vv.l}</button>))}</div><div className="m-p tab">{fmtTaka(modalGift.vars[modalGiftVar].p, lang)} <s style={{ fontSize: '.8rem', opacity: .6 }}>{fmtTaka(modalGift.vars[modalGiftVar].o, lang)}</s></div></div><div style={{ marginTop: 'auto', paddingTop: '1.15rem', display: 'flex', gap: '.55rem', flexWrap: 'wrap' }}><button type="button" className="btn btn--gold" style={{ flex: 1 }} onClick={() => { addBag({ id: modalGift.id, n: modalGift.name, v: modalGift.vars[modalGiftVar].l, p: modalGift.vars[modalGiftVar].p }); setModalGift(null); setBagOpen(true); }}>Add to Bag</button><a className="btn" style={{ background: '#25d366', color: '#fff' }} target="_blank" rel="noopener noreferrer" href={`https://wa.me/${WA}?text=${encodeURIComponent('Assalamu Alaikum! I want to order ' + modalGift.name + ' (' + modalGift.vars[modalGiftVar].l + ') - ' + fmtTaka(modalGift.vars[modalGiftVar].p))}`}>WhatsApp Order</a><a className="btn" target="_blank" rel="noopener noreferrer" href={`${SB}${modalGift.id}`}>Pathao Shop</a></div></div></div></div>)} <div className={`toast ${toastMsg ? 'show' : ''}`} role="status" aria-live="polite">{toastMsg}</div>
+      {modalGift && (<div className="modal open" role="dialog" aria-modal="true" aria-label={modalGift.name} onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}><div className="m-card"><button type="button" className="x-btn m-x" onClick={() => setModalGift(null)} aria-label="Close modal">✕</button><div className="m-media"><img src={mediaUrl(modalGift.img)} alt={modalGift.name} /></div><div className="m-body"><span className="eyebrow eyebrow--bare">{modalGift.occ} · Combo Pack</span><h2 className="m-title">{modalGift.name}</h2><p style={{ marginTop: '.6rem', lineHeight: 1.6 }}>{modalGift.inc}</p><RelatedGifts gift={modalGift} lang={lang} onOpenGift={(g) => openGift(g)} onOpenOil={(o) => openModal(o)} /><StickyBuyBar label={`${modalGift.name} · ${modalGift.vars[modalGiftVar].n}`} price={fmtTaka(modalGift.vars[modalGiftVar].p, lang)} lang={lang} onAdd={() => { const v = modalGift.vars[modalGiftVar]; addBag(modalGift.id + ':' + v.n, modalGift.name, v.n, v.p); closeModal(); setBagOpen(true); }} /><div className="m-sz"><div className="m-sz-b">{modalGift.vars.map((vv, vi) => (<button key={vv.l} type="button" className={vi === modalGiftVar ? 'active' : ''} onClick={() => setModalGiftVar(vi)}>{vv.l}</button>))}</div><div className="m-p tab">{fmtTaka(modalGift.vars[modalGiftVar].p, lang)} <s style={{ fontSize: '.8rem', opacity: .6 }}>{fmtTaka(modalGift.vars[modalGiftVar].o, lang)}</s></div></div><div style={{ marginTop: 'auto', paddingTop: '1.15rem', display: 'flex', gap: '.55rem', flexWrap: 'wrap' }}><button type="button" className="btn btn--gold" style={{ flex: 1 }} onClick={() => { addBag({ id: modalGift.id, n: modalGift.name, v: modalGift.vars[modalGiftVar].l, p: modalGift.vars[modalGiftVar].p }); setModalGift(null); setBagOpen(true); }}>Add to Bag</button><a className="btn" style={{ background: '#25d366', color: '#fff' }} target="_blank" rel="noopener noreferrer" href={`https://wa.me/${WA}?text=${encodeURIComponent('Assalamu Alaikum! I want to order ' + modalGift.name + ' (' + modalGift.vars[modalGiftVar].l + ') - ' + fmtTaka(modalGift.vars[modalGiftVar].p))}`}>WhatsApp Order</a><a className="btn" target="_blank" rel="noopener noreferrer" href={`${SB}${modalGift.id}`}>Pathao Shop</a></div></div></div></div>)} <div className={`toast ${toastMsg ? 'show' : ''}`} role="status" aria-live="polite">{toastMsg}</div>
     </>
   );
 }
