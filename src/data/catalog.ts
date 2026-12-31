@@ -635,4 +635,4 @@ export function fmtTaka(n: number, lang: LangKey = 'en'): string {
   const formatted = '৳' + n.toLocaleString('en-IN');
   return lang === 'bn' ? toBnNum(formatted) : formatted;
 }
-  slug?: string;  alias?: string;  
+    
