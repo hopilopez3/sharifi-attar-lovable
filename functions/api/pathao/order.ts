@@ -19,7 +19,7 @@ interface Line { name: string; price: number; quantity: number; hashId: string; 
 function resolveLine(item: Item): Line | null {
   const oil = OILS.find((o) => o.id === item.id);
   if (oil && SIZES.includes(item.variant as SizeKey)) {
-    return { name: `${oil.name} Attar Oil ${item.variant}`, price: oilPrice(oil, item.variant as SizeKey), quantity: item.quantity, hashId: oil.id, variantLabel: item.variant, weight: 0.5 };
+    return { name: `${oil.name} Attar Oil ${item.variant}`, price: oilPrice(oil, item.variant as SizeKey), quantity: item.quantity, hashId: oil.id, variantLabel: item.variant, weight: 0.1 };
   }
   if (item.id === 'PP9VZ6TQ') return { name: 'All-Rounder Discovery Pack', price: 1499, quantity: item.quantity, hashId: item.id, variantLabel: item.variant, weight: 0.3 };
   const gift = GIFTS.find((g) => g.id === item.id);
@@ -53,7 +53,7 @@ async function mappedProduct(env: Env, line: Line): Promise<{ product_id?: numbe
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Please fix the email address, or remove it to continue without a receipt.'); if (address.length < 10) return fail('Please enter your full delivery address.');
   if (address.length < 10) return fail('Please enter your full delivery address.'); if (!cityId || !zoneId || !areaId) return fail('Please select district, zone and area.');
   if (idempotencyKey.length < 12) return fail('Please refresh and try again.');
-  const items = arr(body.items).slice(0, 20).map((i) => ({ id: str(i.id, 30), variant: str(i.variant, 40), quantity: Math.floor(num(i.quantity)) }));
+  const items = arr(body.items).slice(0, 50).map((i) => ({ id: str(i.id, 30), variant: str(i.variant, 40), quantity: Math.floor(num(i.quantity)) }));
   if (!items.length || items.some((i) => !i.id || i.quantity < 1 || i.quantity > 10)) return fail('Your bag is invalid. Please refresh and try again.');
   const lines = items.map(resolveLine);
   if (lines.some((l) => !l)) return fail('One item could not be matched. Please order on WhatsApp.');
@@ -97,7 +97,7 @@ async function mappedProduct(env: Env, line: Line): Promise<{ product_id?: numbe
       return json({ ok: true, duplicate: true, merchantOrderId: payload.merchant_order_id, total: payload.amount_to_collect });
     }
     if (!res.ok || !result) return fail('Pathao could not accept the order (' + res.status + (message ? ': ' + message.slice(0, 160) : '') + '). Please send it on WhatsApp instead.');
-    const data = (pick(result, ['data', 'order']) as Node | undefined) || result;
+    let data = (pick(result, ['data', 'order']) as Node | undefined) || result;
     const orderId = pick(data, ['order_id', 'id']); let consignmentId = pick(data, ['consignment_id', 'tracking_id', 'consignmentId']); if (!consignmentId && orderId) { for (let attempt = 0; attempt < 3 && !consignmentId; attempt++) { try { if (attempt) await new Promise((r) => setTimeout(r, 2000)); const detail = await pathao(env, '/api/v2/orders/' + orderId); const raw = detail.body ? JSON.stringify(detail.body) : ''; const m = raw.match(/"(?:consignment_id|tracking_id|consignmentId)"\s*:\s*"([^"]+)"/); if (m) consignmentId = m[1]; } catch { /* tracking optional */ } } } const trackingUrl = consignmentId ? 'https://merchant.pathao.com/public-tracking?consignment_id=' + encodeURIComponent(String(consignmentId)) : undefined; let emailStatus = email ? 'failed' : 'none'; if (email && env.ZOHO_SMTP_PASSWORD) { try { await sendReceipt(env.ZOHO_SMTP_USER || 'orders@sharifiattar.com', env.ZOHO_SMTP_PASSWORD, { to: email, orderId: orderId ? String(orderId) : undefined, consignmentId: consignmentId ? String(consignmentId) : undefined, merchantOrderId: payload.merchant_order_id, trackingUrl, name, phone, address, cityName, zoneName: String(pick(zone, ['name', 'zone_name']) ?? ''), areaName: String(pick(area, ['name', 'area_name']) ?? ''), lines: valid, subtotal, deliveryFee, total: payload.amount_to_collect, insideDhaka: deliveryFee === 60 }); emailStatus = 'sent'; } catch { emailStatus = 'failed'; } }
     return json({ ok: true, orderId: orderId ? String(orderId) : undefined, merchantOrderId: payload.merchant_order_id, total: payload.amount_to_collect, deliveryFee, consignmentId: consignmentId ? String(consignmentId) : undefined, trackingUrl, emailStatus });
   } catch {
