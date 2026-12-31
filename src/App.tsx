@@ -66,7 +66,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<'feat' | 'asc' | 'desc'>('feat');
   const [size, setSize] = useState<SizeKey>('3ML');
-  const [delivery, setDelivery] = useState<{ fee: number | null; city: string }>({ fee: null, city: '' }); const [modalGift, setModalGift] = useState<(typeof GIFTS)[number] | null>(null); const [modalGiftVar, setModalGiftVar] = useState(0); const [isTrack, setIsTrack] = useState(() => window.location.pathname.replace(/\/+$/, '') === '/track-order');
+  const [delivery, setDelivery] = useState<{ fee: number | null; city: string }>({ fee: null, city: '' }); const [modalGift, setModalGift] = useState<GiftSet | null>(findGiftFromUrl); const [modalGiftVar, setModalGiftVar] = useState(0); const [isTrack, setIsTrack] = useState(() => window.location.pathname.replace(/\/+$/, '') === '/track-order');
   const [lang, setLang] = useState<LangKey>(() => {
     try {
       const saved = localStorage.getItem('sh_v5_lang');
