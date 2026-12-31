@@ -185,3 +185,155 @@ function main() {
   console.log(`[seo] prerendered ${oils.length} oils, ${gifts.length} combos, hub, track-order; sitemap ${urls.length} urls`);
 }
 main();
+
+
+// Collections, guides and Bangla pages (real catalogue prices/notes only; no reviews or longevity claims).
+function extraPages() {
+  const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+  const src = fs.readFileSync(CATALOG_PATH, 'utf8');
+  const oils = extractOils(src);
+  const slugOf = (o) => o.slug || slugify(o.name);
+  const byName = (n) => oils.find((o) => o.name === n);
+  const pick = (names) => names.map(byName).filter(Boolean);
+  const prices = (o) => `3ML ${tk(o.prices['3ML'])}, 6ML ${tk(o.prices['6ML'])}, 12ML ${tk(o.prices['12ML'])}`;
+  const style = 'max-width:860px;margin:0 auto;padding:28px 18px 56px;font-family:Georgia,serif;color:#1c2420;line-height:1.65';
+  const added = [];
+  const nav = `<nav aria-label="Collections and guides"><h2>Attar collections, guides and Bangla pages</h2><ul>`
+    + [['/collections/oud-attar/','Oud attar collection'],['/collections/musk-attar/','Musk attar collection'],['/collections/fresh-attar/','Fresh attar collection'],['/collections/sweet-attar/','Sweet attar collection'],['/collections/prayer-sunnah-attar/','Prayer and Sunnah attar'],['/collections/wedding-biye-attar/','Wedding and biye attar'],['/collections/designer-inspired-attar/','Designer-inspired attar'],['/collections/attar-under-500-taka/','Attar under \u09f3500 (3ML)'],['/guides/attar-price-in-bangladesh/','Guide: attar price in Bangladesh'],['/guides/best-attar-in-bangladesh-by-occasion/','Guide: best attar by occasion'],['/guides/pure-vs-diluted-attar/','Guide: pure vs diluted attar'],['/guides/attar-size-3ml-6ml-12ml/','Guide: 3ML, 6ML or 12ML?'],['/guides/khamrah-vs-baccarat-rouge-inspired/','Guide: Khamrah vs Baccarat Rouge Inspired'],['/bn/','\u09ac\u09be\u0982\u09b2\u09be\u09af\u09bc \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae'],['/attar/','Full attar price list in Bangladesh']]
+      .map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join('') + `</ul></nav>`;
+  const card = (o) => `<article><h3><a href="/attar/${slugOf(o)}/">${esc(disp(o.name))} attar price in Bangladesh \u2014 ${prices(o)}</a></h3>`
+    + `<p>${esc(o.acc)}. Notes: top ${esc(o.top)}; heart ${esc(o.heart)}; base ${esc(o.base)}.</p></article>`;
+  const cards = (list) => list.map(card).join('');
+  const delivery = 'Cash on Delivery across Bangladesh. Dhaka City delivery \u09f360 within 2 days; outside Dhaka City including Gazipur/suburban delivery \u09f3120 within 3 days.';
+  function write(route, { title, description, image, schema, content, lang = 'en', alternates = '' }) {
+    const canonical = `${SITE}/${route}`;
+    let html = buildHtml(template, { title, description, canonical, image: image || `${SITE}/android-chrome-512x512.png`, schema, content });
+    if (lang !== 'en') html = html.replace('<html lang="en">', `<html lang="${lang}">`);
+    if (alternates) html = html.replace('</head>', `${alternates}</head>`);
+    const dir = path.join(DIST, route);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), html);
+    added.push(canonical);
+    return canonical;
+  }
+  const crumb = (name, url) => ({ '@context': 'https://schema.org', ...breadcrumb(name, url) });
+  const itemList = (list) => ({ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: list.map((o, i) => ({ '@type': 'ListItem', position: i + 1, name: `${disp(o.name)} attar price in Bangladesh \u2014 ${prices(o)}`, url: `${SITE}/attar/${slugOf(o)}/` })) });
+  const collections = [
+    ['collections/oud-attar/', 'Oud Attar in Bangladesh \u2014 Prices and Notes', 'Oud attar prices in Bangladesh at Sharifi Attar BD: Arabian, Shahi, Kashmiri, White and Oud Rose attar in 3ML, 6ML and 12ML, with Cash on Delivery.', 'Choose by the oud character in the notes below: rose with oud, white oud with musk, or darker oud and amber bases. Prices are the current Sharifi Attar BD list prices for each size.', pick(['Arabian Oud','Shahi Oud','Kashmiri Oud','Oud Night','White Oud','Oud Rose','Ghilaf e Kaaba'])],
+    ['collections/musk-attar/', 'Musk Attar in Bangladesh \u2014 Prices and Notes', 'Musk attar prices in Bangladesh: Al Musk, White Musk, Musk Safi, Musk Al Jannah and musk-based Sultan and Jannatul Ferdous, with Cash on Delivery.', 'These are the catalogue attars whose name or base notes centre on musk. Compare the accompanying notes \u2014 rose, saffron, citrus or woods \u2014 before choosing a size.', oils.filter((o) => /musk/i.test(`${o.name} ${o.base}`))],
+    ['collections/fresh-attar/', 'Fresh Attar in Bangladesh \u2014 Citrus and Aquatic Prices', 'Fresh attar prices in Bangladesh: citrus, green and aquatic alcohol-free attars in 3ML, 6ML and 12ML from Sharifi Attar BD, with Cash on Delivery.', 'The fresh family in the Sharifi catalogue: citrus, green, tea and aquatic notes. Each link opens that attar\u2019s own price page with all three sizes.', oils.filter((o) => o.family === 'fresh')],
+    ['collections/sweet-attar/', 'Sweet Attar in Bangladesh \u2014 Vanilla, Tonka and Dates', 'Sweet attar prices in Bangladesh: vanilla, tonka, dates, praline, honey and fruit-note attars in 3ML, 6ML and 12ML, with Cash on Delivery.', 'Grouped by the sweet notes named in the catalogue \u2014 vanilla, tonka, dates, praline, honey, toffee or ripe fruit. Check the full note list on each product price page.', oils.filter((o) => /vanilla|tonka|dates|praline|honey|toffee|cherry|peach|sweet/i.test(`${o.acc} ${o.top} ${o.heart} ${o.base}`))],
+    ['collections/prayer-sunnah-attar/', 'Attar for Prayer and Sunnah in Bangladesh \u2014 Prices', 'Attar for namaz, Jummah and Sunnah use in Bangladesh: Jannatul Ferdous, Ghilaf e Kaaba, White Oud and musk attars with prices and Cash on Delivery.', 'A short, traditional shortlist for prayer and Jummah, chosen from the catalogue\u2019s prayer-occasion attars. All are alcohol-free oils; choose by notes and price, not by claims.', pick(['Jannatul Ferdous','Ghilaf e Kaaba','White Oud','Al Musk','Musk Al Haramain','Shahi Oud','Musk Safi'])],
+    ['collections/wedding-biye-attar/', 'Wedding and Biye Attar in Bangladesh \u2014 Prices', 'Wedding and biye attar prices in Bangladesh for bride, groom and guests: Sultan, Khamrah, Baccarat Rouge Inspired, Oud Rose and floral attars, Cash on Delivery.', 'For biye, holud, reception and guest gifting, start with the richer and floral catalogue attars below. Combo packs for gifting are listed on the full price list.', pick(['Sultan','Khamrah','Baccarat Rouge Inspired','Oud Rose','Versace Eros','Prada Paradoxe','Paris Hilton Style','Madawi','Althair'])],
+    ['collections/designer-inspired-attar/', 'Designer-Inspired Attar in Bangladesh \u2014 Prices', 'Designer-inspired attar prices in Bangladesh: Khamrah, Baccarat Rouge, Versace Eros, Hugo Boss, Dunhill Desire and more in 3ML, 6ML and 12ML, Cash on Delivery.', 'Alcohol-free attar oils inspired by well-known designer scent profiles. These are inspired interpretations, not the original designer products; each page states its own notes and price.', oils.filter((o) => INSPIRED.has(o.name) || /inspired/i.test(o.name))],
+    ['collections/attar-under-500-taka/', 'Attar Under \u09f3500 in Bangladesh \u2014 3ML Prices', 'Attar under \u09f3500 in Bangladesh: every Sharifi Attar BD 3ML bottle priced below \u09f3500, with 6ML and 12ML prices and Cash on Delivery.', 'Every attar below has a 3ML list price under \u09f3500. The 6ML and 12ML prices are shown too, so the saving on a larger bottle is clear before you order.', oils.filter((o) => o.prices['3ML'] < 500)],
+  ];
+  for (const [route, title, description, intro, list] of collections) {
+    const canonical = `${SITE}/${route}`;
+    const faqs = [[`What are the ${title.split(' \u2014')[0].toLowerCase()} prices in Bangladesh?`, list.slice(0, 4).map((o) => `${disp(o.name)}: ${prices(o)}`).join('. ') + '.'], ['Is Cash on Delivery available?', delivery]];
+    write(route, { title: `${title} | Sharifi Attar BD`, description, image: list[0] && list[0].img,
+      schema: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description, url: canonical }, itemList(list), crumb(title, canonical), { '@context': 'https://schema.org', ...faqSchema(faqs) }],
+      content: `<main style="${style}"><nav><a href="/">Home</a> / <a href="/attar/">Attar Price in Bangladesh</a> / ${esc(title)}</nav><h1>${esc(title)}</h1><p>${esc(intro)}</p><p>${delivery}</p>${cards(list)}${faqHtml(faqs)}${nav}</main>` });
+  }
+  const guide = (route, title, description, body, faqs, list) => {
+    const canonical = `${SITE}/${route}`;
+    write(route, { title: `${title} | Sharifi Attar BD`, description, image: list && list[0] && list[0].img,
+      schema: [{ '@context': 'https://schema.org', '@type': 'Article', headline: title, description, url: canonical, dateModified: TODAY, author: { '@type': 'Organization', name: 'Sharifi Attar BD' } }, ...(list ? [itemList(list)] : []), crumb(title, canonical), { '@context': 'https://schema.org', ...faqSchema(faqs) }],
+      content: `<main style="${style}"><nav><a href="/">Home</a> / <a href="/attar/">Attar Price in Bangladesh</a> / ${esc(title)}</nav><h1>${esc(title)}</h1>${body}${faqHtml(faqs)}${nav}</main>` });
+  };
+  const tiers = [...new Set(oils.map((o) => o.tier))].sort((a, b) => a - b);
+  guide('guides/attar-price-in-bangladesh/', 'Attar Price in Bangladesh: How Sharifi Prices Work',
+    'How attar prices in Bangladesh work at Sharifi Attar BD: price tiers, 3ML, 6ML and 12ML sizes, delivery charges and Cash on Delivery, with current prices.',
+    `<p>Sharifi Attar BD sells ${oils.length} alcohol-free attar oils in three sizes. The price of an attar depends on its tier and the bottle size, not on the occasion you wear it for.</p>`
+    + `<h2>Current price tiers</h2><ul>${tiers.map((t) => { const o = oils.find((x) => x.tier === t); return `<li>From ${prices(o)} \u2014 for example <a href="/attar/${slugOf(o)}/">${esc(disp(o.name))} attar price in Bangladesh, ${prices(o)}</a>.</li>`; }).join('')}</ul>`
+    + `<h2>What else to budget for</h2><p>${delivery} There is no separate charge for Cash on Delivery itself.</p>`
+    + `<h2>Where to see every price</h2><p>The <a href="/attar/">full attar price list in Bangladesh</a> shows every single attar and combo. If your budget is fixed, start with <a href="/collections/attar-under-500-taka/">attar under \u09f3500 in 3ML</a>.</p>`
+    + cards(pick(['Sultan','Khamrah','Jannatul Ferdous','Baccarat Rouge Inspired'])),
+    [['How much does attar cost in Bangladesh at Sharifi Attar BD?', `3ML bottles start at ${tk(Math.min(...oils.map((o) => o.prices['3ML'])))}. Each product page lists its 3ML, 6ML and 12ML price.`], ['Is delivery included in the attar price?', delivery]],
+    pick(['Sultan','Khamrah','Jannatul Ferdous','Baccarat Rouge Inspired']));
+  guide('guides/best-attar-in-bangladesh-by-occasion/', 'Best Attar in Bangladesh by Occasion',
+    'Choosing attar in Bangladesh by occasion: prayer and Jummah, wedding and biye, office and daytime, and evening wear, with current prices and notes.',
+    `<p>\u201cBest\u201d depends on where you will wear it. Use the occasion shortlists below, then compare notes and prices on each attar\u2019s own page. We do not rank by invented reviews or wear-time claims.</p>`
+    + `<h2>Prayer, namaz and Jummah</h2>${cards(pick(['Jannatul Ferdous','Ghilaf e Kaaba','White Oud']))}<p>More in the <a href="/collections/prayer-sunnah-attar/">prayer and Sunnah collection</a>.</p>`
+    + `<h2>Wedding and biye</h2>${cards(pick(['Sultan','Khamrah','Oud Rose']))}<p>More in the <a href="/collections/wedding-biye-attar/">wedding and biye collection</a>.</p>`
+    + `<h2>Office and daytime</h2>${cards(pick(['Pacific Chill','Silver Mountain','Dunhill Desire']))}<p>More in the <a href="/collections/fresh-attar/">fresh attar collection</a>.</p>`
+    + `<h2>Evening and signature wear</h2>${cards(pick(['Baccarat Rouge Inspired','Althair','Madawi']))}<p>More in the <a href="/collections/designer-inspired-attar/">designer-inspired collection</a>.</p>`,
+    [['Which attar should I choose for Jummah?', 'Start with the prayer and Sunnah collection and compare notes: Jannatul Ferdous, Ghilaf e Kaaba and White Oud are the traditional shortlist.'], ['Which attar suits a wedding or biye?', 'Richer or floral attars such as Sultan, Khamrah and Oud Rose are in the wedding and biye collection, with all size prices.']],
+    pick(['Jannatul Ferdous','Sultan','Pacific Chill','Baccarat Rouge Inspired']));
+  guide('guides/pure-vs-diluted-attar/', 'Pure vs Diluted Attar: What to Check Before Buying',
+    'Pure vs diluted attar explained for buyers in Bangladesh: what pure alcohol-free attar means, questions to ask any seller, and Sharifi Attar BD prices.',
+    `<p>A pure attar is a concentrated fragrance oil sold without alcohol. A diluted product has that oil thinned with a carrier or solvent, so the same bottle size contains less fragrance oil. Sellers use these words differently, so check the details rather than the label alone.</p>`
+    + `<h2>Questions to ask any seller</h2><ul><li>Is the attar alcohol-free, and is anything mixed into the oil?</li><li>What is the exact bottle size in millilitres, and the price for that size?</li><li>What are the top, heart and base notes?</li><li>What happens if the bottle arrives damaged, broken or leaking?</li></ul>`
+    + `<h2>What Sharifi Attar BD states</h2><p>Sharifi attars are sold as 100% pure, alcohol-free oils with nothing mixed, in 3ML, 6ML and 12ML bottles, with 7-day replacement for damaged, broken, leaking or wrong items verified with an unboxing video. ${delivery}</p>`
+    + `<h2>Compare like with like</h2><p>Compare the same size and note family. For example:</p>${cards(pick(['Jannatul Ferdous','Al Musk','White Oud']))}`,
+    [['How can I tell if an attar is diluted?', 'Ask the seller directly whether anything is mixed into the oil, confirm the exact millilitre size and price, and compare the same size across sellers.'], ['Are Sharifi attars alcohol-free?', 'Yes. Sharifi Attar BD sells its attars as 100% pure, alcohol-free oils with nothing mixed.']],
+    pick(['Jannatul Ferdous','Al Musk','White Oud']));
+  guide('guides/attar-size-3ml-6ml-12ml/', '3ML, 6ML or 12ML Attar: Which Size Should You Buy?',
+    'Choosing between 3ML, 6ML and 12ML attar bottles in Bangladesh: current prices, price per millilitre by tier, and when each size makes sense.',
+    `<p>All three sizes contain the same oil; only the amount changes. The larger bottle costs less per millilitre at every Sharifi price tier:</p>`
+    + `<ul>${tiers.map((t) => { const o = oils.find((x) => x.tier === t); const per = (s, ml) => tk(Math.round(o.prices[s] / ml)); return `<li>${prices(o)} \u2014 about ${per('3ML', 3)} per ml in 3ML, ${per('6ML', 6)} per ml in 6ML and ${per('12ML', 12)} per ml in 12ML (for example <a href="/attar/${slugOf(o)}/">${esc(disp(o.name))}</a>).</li>`; }).join('')}</ul>`
+    + `<h2>Which size fits you?</h2><ul><li><strong>3ML</strong> \u2014 trying a new scent, travel, or keeping several attars in rotation.</li><li><strong>6ML</strong> \u2014 a scent you already like and wear regularly.</li><li><strong>12ML</strong> \u2014 your established favourite, at the lowest price per millilitre.</li></ul>`
+    + `<p>${delivery}</p>${cards(pick(['Sultan','Khamrah','Jannatul Ferdous']))}`,
+    [['Is 12ML attar cheaper per millilitre than 3ML?', 'Yes. At every Sharifi price tier the 12ML bottle has the lowest price per millilitre; the guide lists the current figures by tier.'], ['Which attar size is best for trying a new scent?', '3ML, because it is the lowest total price for the same oil.']],
+    pick(['Sultan','Khamrah','Jannatul Ferdous']));
+  const kh = byName('Khamrah'); const br = byName('Baccarat Rouge Inspired');
+  guide('guides/khamrah-vs-baccarat-rouge-inspired/', 'Khamrah vs Baccarat Rouge Inspired Attar',
+    'Khamrah vs Baccarat Rouge Inspired attar compared: notes, character, 3ML, 6ML and 12ML prices in Bangladesh and Cash on Delivery.',
+    `<p>Both are alcohol-free, designer-inspired attar oils, but they sit in different note families. Choose by the notes you prefer; neither page needs a wear-time claim to make that choice.</p>`
+    + `<h2>Khamrah Inspired</h2>${kh ? card(kh) : ''}<p>Warm and sweet in character, built on the spice, dates, praline and vanilla notes listed above.</p>`
+    + `<h2>Baccarat Rouge Inspired</h2>${br ? card(br) : ''}<p>Built on the saffron, jasmine, amberwood and resin notes listed above, with a drier amber character.</p>`
+    + `<h2>Price comparison</h2><p>${kh ? `Khamrah Inspired: ${prices(kh)}.` : ''} ${br ? `Baccarat Rouge Inspired: ${prices(br)}.` : ''} ${delivery}</p>`
+    + `<p>See also the <a href="/collections/designer-inspired-attar/">designer-inspired attar collection</a> and the <a href="/collections/sweet-attar/">sweet attar collection</a>.</p>`,
+    [['What is the Khamrah attar price in Bangladesh?', kh ? `Khamrah Inspired at Sharifi Attar BD: ${prices(kh)}, with Cash on Delivery.` : 'See the Khamrah product page for current prices.'], ['What is the Baccarat Rouge Inspired attar price in Bangladesh?', br ? `Baccarat Rouge Inspired at Sharifi Attar BD: ${prices(br)}, with Cash on Delivery.` : 'See the product page for current prices.']],
+    [kh, br].filter(Boolean));
+  const bnProducts = [
+    ['Sultan', '\u09b8\u09c1\u09b2\u09a4\u09be\u09a8'], ['Khamrah', '\u0996\u09be\u09ae\u09b0\u09be'],
+    ['Jannatul Ferdous', '\u099c\u09be\u09a8\u09cd\u09a8\u09be\u09a4\u09c1\u09b2 \u09ab\u09c7\u09b0\u09a6\u09be\u0989\u09b8'],
+    ['Baccarat Rouge Inspired', '\u09ac\u09cd\u09af\u09be\u0995\u09be\u09b0\u09be \u09b0\u09c1\u099c \u0987\u09a8\u09b8\u09cd\u09aa\u09be\u09af\u09bc\u09be\u09b0\u09cd\u09a1'],
+    ['Ghilaf e Kaaba', '\u0997\u09bf\u09b2\u09be\u09ab-\u0987-\u0995\u09be\u09ac\u09be'],
+  ];
+  const bnDelivery = '\u09b8\u09be\u09b0\u09be \u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6\u09c7 \u0995\u09cd\u09af\u09be\u09b6 \u0985\u09a8 \u09a1\u09c7\u09b2\u09bf\u09ad\u09be\u09b0\u09bf (COD)\u0964 \u09a2\u09be\u0995\u09be \u09b8\u09bf\u099f\u09bf\u09a4\u09c7 \u09a1\u09c7\u09b2\u09bf\u09ad\u09be\u09b0\u09bf \u09ae\u09be\u09b8\u09c1\u09b2 \u09f360 (\u09e8 \u09a6\u09bf\u09a8\u09c7\u09b0 \u09ae\u09a7\u09cd\u09af\u09c7); \u09a2\u09be\u0995\u09be \u09b8\u09bf\u099f\u09bf\u09b0 \u09ac\u09be\u0987\u09b0\u09c7 \u0997\u09be\u099c\u09c0\u09aa\u09c1\u09b0/\u09b6\u09b9\u09b0\u09a4\u09b2\u09bf\u09b8\u09b9 \u09f3120 (\u09e9 \u09a6\u09bf\u09a8\u09c7\u09b0 \u09ae\u09a7\u09cd\u09af\u09c7)\u0964';
+  const bnCards = [];
+  for (const [name, bnName] of bnProducts) {
+    const o = byName(name); if (!o) continue;
+    const route = `bn/attar/${slugOf(o)}/`;
+    const enUrl = `${SITE}/attar/${slugOf(o)}/`; const bnUrl = `${SITE}/${route}`;
+    const alternates = `<link rel="alternate" hreflang="en" href="${enUrl}"><link rel="alternate" hreflang="bn" href="${bnUrl}"><link rel="alternate" hreflang="x-default" href="${enUrl}">`;
+    const title = `${bnName} \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae \u0995\u09a4? ${prices(o)} | Sharifi Attar BD`;
+    const description = `${bnName} \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae \u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6\u09c7: ${prices(o)}\u0964 \u09f3\u09a6\u09cd\u09a7 \u0985\u09cd\u09af\u09be\u09b2\u0995\u09cb\u09b9\u09b2-\u09ae\u09c1\u0995\u09cd\u09a4 \u0986\u09a4\u09b0, \u0995\u09cd\u09af\u09be\u09b6 \u0985\u09a8 \u09a1\u09c7\u09b2\u09bf\u09ad\u09be\u09b0\u09bf\u0964`;
+    const faqs = [[`${bnName} \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae \u0995\u09a4?`, `${bnName} \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae: ${prices(o)}\u0964 ${bnDelivery}`],
+      [`${bnName} \u0986\u09a4\u09b0\u09c7 \u0995\u09c0 \u09a8\u09cb\u099f \u0986\u099b\u09c7?`, `\u09b6\u09c0\u09b0\u09cd\u09b7 \u09a8\u09cb\u099f: ${o.top}; \u09ae\u09be\u099d\u09c7\u09b0 \u09a8\u09cb\u099f: ${o.heart}; \u09b6\u09c7\u09b7 \u09a8\u09cb\u099f: ${o.base}\u0964`]];
+    write(route, { title, description, image: o.img, lang: 'bn', alternates,
+      schema: [{ '@context': 'https://schema.org', '@type': 'Product', name: `${disp(o.name)} Attar`, description, image: [o.img], brand: { '@type': 'Brand', name: 'Sharifi Attar BD' }, offers: ['3ML','6ML','12ML'].map((s) => offer(`${disp(o.name)} Attar ${s}`, o.prices[s], enUrl)) }, crumb(title, bnUrl), { '@context': 'https://schema.org', ...faqSchema(faqs) }],
+      content: `<main lang="bn" style="${style}"><nav><a href="/bn/">\u09ac\u09be\u0982\u09b2\u09be</a> / <a href="/attar/">Attar Price in Bangladesh</a></nav>`
+        + `<h1>${bnName} \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae \u0995\u09a4?</h1>`
+        + `<p>${bnName} (${esc(disp(o.name))}) \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae \u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6\u09c7 <strong>${prices(o)}</strong>\u0964 ${esc(o.acc)}\u0964</p>`
+        + `<h2>\u09a8\u09cb\u099f</h2><ul><li>\u09b6\u09c0\u09b0\u09cd\u09b7 \u09a8\u09cb\u099f: ${esc(o.top)}</li><li>\u09ae\u09be\u099d\u09c7\u09b0 \u09a8\u09cb\u099f: ${esc(o.heart)}</li><li>\u09b6\u09c7\u09b7 \u09a8\u09cb\u099f: ${esc(o.base)}</li></ul>`
+        + `<h2>\u0995\u09cd\u09af\u09be\u09b6 \u0985\u09a8 \u09a1\u09c7\u09b2\u09bf\u09ad\u09be\u09b0\u09bf</h2><p>${bnDelivery}</p>`
+        + `<p><a href="/attar/${slugOf(o)}/">${esc(disp(o.name))} attar price in Bangladesh \u2014 ${prices(o)} (\u0985\u09b0\u09cd\u09a1\u09be\u09b0 \u0995\u09b0\u09c1\u09a8)</a> \u00b7 <a href="/bn/">\u0985\u09a8\u09cd\u09af \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae \u09ac\u09be\u0982\u09b2\u09be\u09af\u09bc</a></p>`
+        + `${faqHtml(faqs)}${nav}</main>` });
+    bnCards.push(`<article><h2><a href="/${route}">${bnName} \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae \u0995\u09a4? \u2014 ${prices(o)}</a></h2><p>\u09b6\u09c0\u09b0\u09cd\u09b7: ${esc(o.top)}; \u09ae\u09be\u099d\u09c7: ${esc(o.heart)}; \u09b6\u09c7\u09b7: ${esc(o.base)}\u0964</p></article>`);
+    const enFile = path.join(DIST, 'attar', slugOf(o), 'index.html');
+    if (fs.existsSync(enFile)) {
+      let en = fs.readFileSync(enFile, 'utf8');
+      if (!en.includes('hreflang="bn"')) { en = en.replace('</head>', `${alternates}</head>`); fs.writeFileSync(enFile, en); }
+    }
+  }
+  write('bn/', { title: '\u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6\u09c7 \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae \u0995\u09a4? | Sharifi Attar BD',
+    description: '\u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6\u09c7 \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae: \u09b8\u09c1\u09b2\u09a4\u09be\u09a8, \u0996\u09be\u09ae\u09b0\u09be, \u099c\u09be\u09a8\u09cd\u09a8\u09be\u09a4\u09c1\u09b2 \u09ab\u09c7\u09b0\u09a6\u09be\u0989\u09b8, \u09ac\u09cd\u09af\u09be\u0995\u09be\u09b0\u09be \u09b0\u09c1\u099c \u0987\u09a8\u09b8\u09cd\u09aa\u09be\u09af\u09bc\u09be\u09b0\u09cd\u09a1 \u0993 \u0997\u09bf\u09b2\u09be\u09ab-\u0987-\u0995\u09be\u09ac\u09be \u0986\u09a4\u09b0\u09c7\u09b0 3ML, 6ML \u0993 12ML \u09a6\u09be\u09ae, \u0995\u09cd\u09af\u09be\u09b6 \u0985\u09a8 \u09a1\u09c7\u09b2\u09bf\u09ad\u09be\u09b0\u09bf\u0964', lang: 'bn',
+    alternates: `<link rel="alternate" hreflang="en" href="${SITE}/attar/"><link rel="alternate" hreflang="bn" href="${SITE}/bn/"><link rel="alternate" hreflang="x-default" href="${SITE}/attar/">`,
+    schema: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: '\u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6\u09c7 \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae', url: `${SITE}/bn/`, inLanguage: 'bn' }, crumb('\u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6\u09c7 \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae', `${SITE}/bn/`)],
+    content: `<main lang="bn" style="${style}"><nav><a href="/">Home</a> / <a href="/attar/">Attar Price in Bangladesh</a></nav><h1>\u09ac\u09be\u0982\u09b2\u09be\u09a6\u09c7\u09b6\u09c7 \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae \u0995\u09a4?</h1><p>\u09a8\u09bf\u099a\u09c7 \u09b6\u09c0\u09b0\u09cd\u09b7 \u0986\u09a4\u09b0\u0997\u09c1\u09b2\u09cb\u09b0 3ML, 6ML \u0993 12ML \u09a6\u09be\u09ae \u09a6\u09c7\u0993\u09af\u09bc\u09be \u0986\u099b\u09c7\u0964 ${bnDelivery}</p>${bnCards.join('')}<p><a href="/attar/">\u09b8\u09ac \u0986\u09a4\u09b0\u09c7\u09b0 \u09a6\u09be\u09ae\u09c7\u09b0 \u09a4\u09be\u09b2\u09bf\u0995\u09be</a></p>${nav}</main>` });
+  const hubFile = path.join(DIST, 'attar', 'index.html');
+  if (fs.existsSync(hubFile)) {
+    let hub = fs.readFileSync(hubFile, 'utf8');
+    if (!hub.includes('/collections/oud-attar/')) { hub = hub.includes('</main>') ? hub.replace('</main>', `${nav}</main>`) : hub.replace('</body>', `${nav}</body>`); fs.writeFileSync(hubFile, hub); }
+  }
+  const smFile = path.join(DIST, 'sitemap.xml');
+  let sm = fs.readFileSync(smFile, 'utf8');
+  const fresh = added.filter((u) => !sm.includes(`<loc>${u}</loc>`));
+  sm = sm.replace('</urlset>', fresh.map((u) => `  <url><loc>${u}</loc><lastmod>${TODAY}</lastmod><changefreq>weekly</changefreq><priority>0.80</priority></url>`).join('\n') + '\n</urlset>');
+  fs.writeFileSync(smFile, sm);
+  console.log(`[seo] extra pages: ${added.length} (collections, guides, bn); sitemap +${fresh.length}`);
+}
+extraPages();
