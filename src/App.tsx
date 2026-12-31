@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BrandMark } from './components/BrandMark';
-import { CodForm } from './components/CodForm'; import { comboPath, findGiftFromUrl, inspiredName, RelatedGifts, RelatedOils, StickyBuyBar, TrackOrderPage, TrustStrip } from './components/Features'; import { RadarChart } from './components/RadarChart';
+import { CodForm } from './components/CodForm'; import { comboPath, findGiftFromUrl, inspiredName, RelatedGifts, RelatedOils, StickyBuyBar, TrackOrderPage, TrustStrip, ScentQuiz, FreeDeliveryBar } from './components/Features'; import { RadarChart } from './components/RadarChart';
 
 import {
   BagItem,
@@ -135,7 +135,7 @@ export default function App() {
     } else {
       document.title = window.location.pathname.replace(/\/+$/, '') === '/attar' ? 'Attar Price in Bangladesh — Full Price List | Sharifi Attar BD' : lang === 'bn' ? DEFAULT_TITLE_BN : DEFAULT_TITLE_EN;
     }
-  }, [modalOil, modalSize, lang]); useEffect(() => { if (isTrack) document.title = lang === 'bn' ? 'অর্ডার ট্র্যাক করুন | শরীফি আতর বিডি' : 'Track Your Order | Sharifi Attar BD'; else if (modalGift && !modalOil) document.title = `${modalGift.name} | Sharifi Attar BD`; }, [isTrack, modalGift, modalOil, lang]);
+  }, [modalOil, modalSize, lang]); useEffect(() => { if (isTrack) document.title = lang === 'bn' ? 'অর্ডার ট্র্যাক করুন | শরীফি আতর বিডি' : 'Track Your Order | Sharifi Attar BD'; else if (modalGift && !modalOil) document.title = `${modalGift.nameame} | Sharifi Attar BD`; }, [isTrack, modalGift, modalOil, lang]);
 
   useEffect(() => {
     const onPopState = () => {
@@ -528,7 +528,7 @@ export default function App() {
           </div>
         </section>
 
-        <TrustStrip lang={lang} />{/* 2. MARQUEE */}
+        <TrustStrip lang={lang} /><ScentQuiz lang={lang} addBag={addBag} />{/* 2. MARQUEE */}
         <div className="marquee" aria-hidden="true">
           <div className="marquee__t">
             {[0, 1].map((dup) => (
@@ -1098,7 +1098,7 @@ export default function App() {
             </div>
             <div className="s-line"><span>{t.subtotal}</span><span className="tab">{fmtTaka(bagSub, lang)}</span></div>
 <div className="s-line"><span>Delivery</span><span className="tab">{ship === null ? 'Calculated from address' : fmtTaka(ship, lang) + ' (' + delivery.city + ')'}</span></div>
-            <CodForm bag={bag} waMessage={waMessage} subtotal={bagSub} onDelivery={(fee, city) => setDelivery({ fee, city })} onSuccess={() => toast('Order placed')} /><div className="s-line tot" style={{ display: 'none' }}><span>{t.total}</span><span className="tab">{fmtTaka(bagTotal, lang)}</span></div>
+            <FreeDeliveryBar lang={lang} subtotal={bag.reduce((s,i)=>s+i.p*i.q,0)} addBag={addBag} /><CodForm bag={bag} waMessage={waMessage} subtotal={bagSub} onDelivery={(fee, city) => setDelivery({ fee, city })} onSuccess={() => toast('Order placed')} /><div className="s-line tot" style={{ display: 'none' }}><span>{t.total}</span><span className="tab">{fmtTaka(bagTotal, lang)}</span></div>
 
           </div>
         )}
@@ -1126,7 +1126,7 @@ export default function App() {
               <div className="m-sz">
                 <div className="m-sz-b">
                   {(['3ML', '6ML', '12ML'] as SizeKey[]).map((s) => (
-                    <button key={s} type="button" className={modalSize === s ? 'active' : ''} onClick={() => setModalSize(s)}>{s}</button>
+                    <button key={s} type="button" className={modalSize === s ? 'active' : ''} onClick={() => setModalSize(s)}><img src={VESSEL_IMAGES[s]} alt={`${s} roll-on bottle`} loading="lazy" style={{width:34,height:44,objectFit:'cover',borderRadius:6,display:'block',margin:'0 auto 4px'}} />{s}</button>
                   ))}
                 </div>
                 <div className="m-p tab">{fmtTaka(oilPrice(modalOil, modalSize), lang)}</div>
@@ -1140,4 +1140,4 @@ export default function App() {
         </div>
       )}
 
-      {modalGift && (<div className="modal open" role="dialog" aria-modal="true" aria-label={modalGift.name} onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}><div className="modal__card"><button className="modal__x" onClick={closeModal} aria-label={t.modalClose}>✕</button><div className="modal__grid"><div className="modal__img"><img src={mediaUrl(modalGift.img)} alt={modalGift.name} /></div><div className="modal__body"><div className="kicker">{t.gfKicker}</div><h3 className="modal__title">{modalGift.name}</h3><div className="modal__acc">{modalGift.inc}</div><p className="modal__desc">{modalGift.desc}</p><div className="sizes">{modalGift.vars.map((v, i) => (<button key={v.label} type="button" className={'size' + (giftVar === i ? ' on' : '')} onClick={() => setGiftVar(i)}>{v.label}</button>))}</div><div className="modal__price">{fmtTaka(modalGift.vars[giftVar]?.price ?? modalGift.vars[0].price)}</div><div className="modal__ctas"><button className="btn btn-gold" onClick={() => { addGiftToBag(modalGift, modalGift.vars[giftVar] ?? modalGift.vars[0]); closeModal(); }}>{t.addToBag}</button><a className="btn btn-wa" href={waGiftOrder(modalGift, modalGift.vars[giftVar] ?? modalGift.vars[0])} target="_blank" rel="noreferrer">{t.orderWa}</a></div><div className="modal__note">{t.modalBottleNote}</div></div></div></div></div>)} {toast && <div className="toast" role="status">{toast}</div>} </> ); }
+      {modalGift && (<div className="modal open" role="dialog" aria-modal="true" aria-label={modalGift.nameame} onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}><div className="modal__card"><button className="modal__x" onClick={closeModal} aria-label={t.modalClose}>✕</button><div className="modal__grid"><div className="modal__img"><img src={mediaUrl(modalGift.img)} alt={modalGift.nameame} /></div><div className="modal__body"><div className="kicker">{t.gfKicker}</div><h3 className="modal__title">{modalGift.nameame}</h3><div className="modal__acc">{modalGift.inc}</div><p className="modal__desc">{modalGift.inc}</p><div className="sizes">{modalGift.vars.map((v, i) => (<button key={v.l} type="button" className={'size' + (modalGiftVar === i ? ' on' : '')} onClick={() => setModalGiftVar(i)}>{v.l}</button>))}</div><div className="modal__price">{fmtTaka(modalGift.vars[modalGiftVar]?.price ?? modalGift.vars[0].price)}</div><div className="modal__ctas"><button className="btn btn btn--gold" onClick={() => { addGiftToBag(modalGift, modalGift.vars[modalGiftVar] ?? modalGift.vars[0]); closeModal(); }}>{t.addToBag}</button><a className="btn btn-wa" href={waGiftOrder(modalGift, modalGift.vars[modalGiftVar] ?? modalGift.vars[0])} target="_blank" rel="noreferrer">{t.orderWa}</a></div><div className="modal__note">{t.modalBottleNote}</div></div></div></div></div>)} {toast && <div className="toast" role="status">{toast}</div>} </> ); }
