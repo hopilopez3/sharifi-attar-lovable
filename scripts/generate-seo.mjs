@@ -139,8 +139,8 @@ function main() {
   const gifts = extractGifts(tsSource);
   const today = new Date().toISOString().slice(0, 10);
 
-  { const hubLinks = oils.map((o) => `<li><a href="/attar/${slugify(o.name)}/">${escapeHtml(o.name)} Pure Attar Oil</a> — ${escapeHtml(o.family)} family — from ৳${(TIER[o.tier] || {})['3ML'] || ''} (3ML)</li>`).join(''); const hubSchema = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'All Pure Attar Oils — Sharifi Attar BD', url: `${SITE}/attar/`, numberOfItems: oils.length, itemListElement: oils.map((o, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/attar/${slugify(o.name)}/`, name: `${o.name} Pure Attar Oil` })) }; const hubHtml = buildHtml(template, { title: 'All 34 Pure Attar Oils in Bangladesh | Sharifi Attar BD', description: 'Browse all 34 pure alcohol-free attar oils at Sharifi Attar BD. 3ML, 6ML and 12ML sizes, delivery ৳60 inside Dhaka and ৳120 outside, 7-day replacement. Email info@sharifiattar.com.', canonical: `${SITE}/attar/`, image: oils[0] ? oils[0].img : '', schema: hubSchema, noscriptHtml: `<main style="max-width:720px;margin:40px auto;padding:20px;font-family:sans-serif"><h1>All 34 Pure Attar Oils</h1><p>Pure alcohol-free attar oils in 3ML, 6ML and 12ML. Delivery ৳60 inside Dhaka, ৳120 outside Dhaka. 7-day replacement. <a href="mailto:info@sharifiattar.com">info@sharifiattar.com</a></p><ul>${hubLinks}</ul></main>` }); fs.mkdirSync(path.join(DIST, 'attar'), { recursive: true }); fs.writeFileSync(path.join(DIST, 'attar', 'index.html'), hubHtml, 'utf-8'); } const sitemapUrls = [ { loc: `${SITE}/attar/`, priority: '0.90', changefreq: 'weekly' },
-    { loc: `${SITE}/`, priority: '1.0', changefreq: 'weekly' },
+  { const hubLinks = oils.map((o) => `<li><a href="/attar/${slugify(o.name)}/">${escapeHtml(o.name)} Pure Attar Oil</a> — ${escapeHtml(o.family)} family — from ৳${(TIER[o.tier] || {})['3ML'] || ''} (3ML)</li>`).join(''); const hubSchema = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'All Pure Attar Oils — Sharifi Attar BD', url: `${SITE}/attar/`, numberOfItems: oils.length, itemListElement: oils.map((o, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/attar/${slugify(o.name)}/`, name: `${o.name} Pure Attar Oil` })) }; const hubHtml = buildHtml(template, { title: 'All 34 Pure Attar Oils in Bangladesh | Sharifi Attar BD', description: 'Browse all 34 pure alcohol-free attar oils at Sharifi Attar BD. 3ML, 6ML and 12ML sizes, delivery ৳60 Dhaka City and ৳120 outside, 7-day replacement. Email info@sharifiattar.com.', canonical: `${SITE}/attar/`, image: oils[0] ? oils[0].img : '', schema: hubSchema, noscriptHtml: `<main style="max-width:720px;margin:40px auto;padding:20px;font-family:sans-serif"><h1>All 34 Pure Attar Oils</h1><p>Pure alcohol-free attar oils in 3ML, 6ML and 12ML. Delivery ৳60 Dhaka City, ৳120 outside Dhaka City incl. Gazipur/suburban. 7-day replacement. <a href="mailto:info@sharifiattar.com">info@sharifiattar.com</a></p><ul>${hubLinks}</ul></main>` }); fs.mkdirSync(path.join(DIST, 'attar'), { recursive: true }); fs.writeFileSync(path.join(DIST, 'attar', 'index.html'), hubHtml, 'utf-8'); } const sitemapUrls = [ { loc: `${SITE}/attar/`, priority: '0.90', changefreq: 'weekly' },
+    { loc: `${SITE}/`, priority: '1.0', changefreq: 'weekly' }, { loc: `${SITE}/track-order/`, priority: '0.60', changefreq: 'monthly' },
   ];
 
   // 1. Generate 34 individual product pages (/attar/<slug>/index.html)
@@ -190,7 +190,7 @@ function main() {
 
     let noscriptHtml = `<main style="max-width:720px;margin:2rem auto;padding:1rem;font-family:sans-serif;color:#f7f1e5"><h1>${escapeHtml(oil.name)} Pure Attar Oil - Sharifi Attar BD</h1><p>${escapeHtml(description)}</p><p>Top: ${escapeHtml(oil.top)} | Heart: ${escapeHtml(oil.heart)} | Base: ${escapeHtml(oil.base)}</p><p>Delivered in ornate pocket roll-on bottles (3ML ornate green, 6ML purple ornate, 12ML ornate red) with ribbed gold dome cap and matte white roll-on tip. Nationwide Cash on Delivery from Bashundhara City, Dhaka.</p><p><a href="${SITE}/">Explore all 34 pure attar oils at Sharifi Attar BD</a></p></main>`;
 
-    noscriptHtml += `<nav aria-label="Related attars"><h2>Related ${escapeHtml(oil.family)} attars</h2><ul>${oils.filter((o) => o.family === oil.family && o.name !== oil.name).slice(0, 4).map((o) => `<li><a href="/attar/${slugify(o.name)}/">${escapeHtml(o.name)} Pure Attar Oil</a></li>`).join('')}</ul><p><a href="/attar/">Browse all 34 pure attar oils</a> · Delivery ৳60 inside Dhaka, ৳120 outside Dhaka · 7-day replacement · <a href="mailto:info@sharifiattar.com">info@sharifiattar.com</a></p></nav>`; const outDir = path.join(DIST, 'attar', slug);
+    noscriptHtml += `<nav aria-label="Related attars"><h2>Related ${escapeHtml(oil.family)} attars</h2><ul>${oils.filter((o) => o.family === oil.family && o.name !== oil.name).slice(0, 4).map((o) => `<li><a href="/attar/${slugify(o.name)}/">${escapeHtml(o.name)} Pure Attar Oil</a></li>`).join('')}</ul><p><a href="/attar/">Browse all 34 pure attar oils</a> · Delivery ৳60 Dhaka City, ৳120 outside Dhaka City incl. Gazipur/suburban · 7-day replacement · <a href="mailto:info@sharifiattar.com">info@sharifiattar.com</a></p></nav>`; const outDir = path.join(DIST, 'attar', slug);
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(
       path.join(outDir, 'index.html'),
@@ -203,7 +203,7 @@ function main() {
   // 2. Generate 6 gift combo pages (/combos/<slug>/index.html)
   for (const gift of gifts) {
     const slug = slugify(gift.name);
-    const canonical = `${SITE}/combos/${slug}/`;
+    const canonical = `${SITE}/attar/combo-${slug}/`;
     const title = `${gift.name} (৳${gift.price}) | Pure Attar Combo Pack Bangladesh | Sharifi Attar BD`;
     const description = `Order ${gift.name} by Sharifi Attar BD for ৳${gift.price}. Includes ${gift.inc}. 100% pure alcohol-free attar oils in pocket roll-on bottles with nationwide Cash on Delivery in Bangladesh.`;
 
@@ -239,7 +239,7 @@ function main() {
 
     let noscriptHtml = `<main style="max-width:720px;margin:2rem auto;padding:1rem;font-family:sans-serif;color:#f7f1e5"><h1>${escapeHtml(gift.name)} - Sharifi Attar BD</h1><p>${escapeHtml(description)}</p><p><a href="${SITE}/">Explore all pure attar oils and combo packs at Sharifi Attar BD</a></p></main>`;
 
-    const outDir = path.join(DIST, 'combos', slug);
+    const outDir = path.join(DIST, 'attar', `combo-${slug}`);
     fs.mkdirSync(outDir, { recursive: true });
     fs.writeFileSync(
       path.join(outDir, 'index.html'),
