@@ -11,7 +11,7 @@ const INSPIRED = new Set(['Tygar','Khamrah','Hugo Boss','Versace Eros','Prada Pa
 const slugify = (t) => t.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const disp = (name) => INSPIRED.has(name) ? `${name} Inspired` : name;
-const tk = (n) => `৳${n.toLocaleString('en-IN')}`;
+const tk = (n) => `৳${n.toLocaleString('en-IN')} BDT`;
 
 function extractOils(src) {
   const oils = [];
@@ -329,7 +329,7 @@ function extraPages() {
     let hub = fs.readFileSync(hubFile, 'utf8');
     if (!hub.includes('/collections/oud-attar/')) { hub = hub.includes('</main>') ? hub.replace('</main>', `${nav}</main>`) : hub.replace('</body>', `${nav}</body>`); fs.writeFileSync(hubFile, hub); }
   }
-  const smFile = path.join(DIST, 'sitemap.xml');
+  write('return-policy/', { title: 'Return Policy | Sharifi Attar BD', description: 'Sharifi Attar BD return policy: 7-day replacement for damaged, broken, leaking or wrong items. All prices are in Bangladeshi taka (BDT).', schema: [{ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Return Policy', url: `${SITE}/return-policy/` }, { '@context': 'https://schema.org', ...returnPolicy }], content: `<main style="${style}"><nav><a href="/">Home</a> / Return Policy</nav><h1>Return Policy</h1><p>All Sharifi Attar BD prices are in Bangladeshi taka (BDT, ৳). We offer a <strong>7-day replacement</strong> if your item arrives damaged, broken, leaking, or is the wrong item.</p><h2>How to claim a replacement</h2><p>Contact us within 7 days of receiving your order, with an unboxing video showing the damage, leak or wrong item. Once verified, we will send a replacement.</p><h2>Conditions</h2><ul><li>Opened or used attar cannot be returned for change of mind, for hygiene reasons.</li><li>Wrong items will be replaced with the correct item.</li><li>If a replacement is not possible, an approved refund is processed within 3-5 working days.</li></ul><h2>Contact</h2><p>WhatsApp: <a href="https://wa.me/8801620413401">+880 1620-413401</a> · Email: <a href="mailto:sharifiattar@gmail.com">sharifiattar@gmail.com</a></p><p><a href="/attar/">See attar prices in BDT</a></p></main>` }); const smFile = path.join(DIST, 'sitemap.xml');
   let sm = fs.readFileSync(smFile, 'utf8');
   const fresh = added.filter((u) => !sm.includes(`<loc>${u}</loc>`));
   sm = sm.replace('</urlset>', fresh.map((u) => `  <url><loc>${u}</loc><lastmod>${TODAY}</lastmod><changefreq>weekly</changefreq><priority>0.80</priority></url>`).join('\n') + '\n</urlset>');
