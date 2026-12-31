@@ -68,7 +68,7 @@ async function mappedProduct(env: Env, line: Line): Promise<{ product_id?: numbe
     const area = areas.find((a) => Number(pick(a, ['id', 'area_id'])) === areaId);
     if (!city || !zone || !area) return fail('Please select a valid district, zone and area.');
     const cityName = String(pick(city, ['name', 'city_name']) ?? '');
-    const deliveryFee = /^dhaka$/i.test(cityName.trim()) ? 60 : 120;
+    const deliveryFee = subtotal >= 2500 ? 0 : /^dhaka$/i.test(cityName.trim()) ? 60 : 120;
     const subtotal = valid.reduce((s, l) => s + l.price * l.quantity, 0);
     const products = await Promise.all(valid.map(async (l) => {
       const mapped = await mappedProduct(env, l);
