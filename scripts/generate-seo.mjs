@@ -208,7 +208,7 @@ function extraPages() {
   function write(route, { title, description, image, schema, content, lang = 'en', alternates = '' }) {
     const canonical = `${SITE}/${route}`;
     let html = buildHtml(template, { title, description, canonical, image: image || `${SITE}/android-chrome-512x512.png`, schema, content });
-    if (lang !== 'en') html = html.replace('<html lang="en">', `<html lang="${lang}">`);
+    html = html.replace(/<script[^>]*src="\/assets\/[^"]*"[^>]*><\/script>/g, '').replace(/<link[^>]*rel="modulepreload"[^>]*>/g, '');    if (lang !== 'en') html = html.replace('<html lang="en">', `<html lang="${lang}">`);
     if (alternates) html = html.replace('</head>', `${alternates}</head>`);
     const dir = path.join(DIST, route);
     fs.mkdirSync(dir, { recursive: true });
