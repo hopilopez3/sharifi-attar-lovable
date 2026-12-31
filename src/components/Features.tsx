@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { fmtTaka, GIFTS, GiftSet, LangKey, mediaUrl, Oil, OILS, oilPrice, slugify } from '../data/catalog';
+import { fmtTaka, GIFTS, GiftSet, LangKey, mediaUrl, Oil, OILS, oilPrice, slugify, oilSlug } from '../data/catalog';
 
-export const comboPath = (g: GiftSet) => `/attar/combo-${slugify(g.name)}/`; export const INSPIRED = new Set(['Baccarat Rouge','Tygar','Khamrah','Hugo Boss','Versace Eros','Prada Paradoxe','Paris Hilton Style','Dunhill Desire','Althair','Vibrato','Pacific Chill','Silver Mountain','Most Wanted','Madawi']); export const inspiredName = (name: string) => INSPIRED.has(name) ? `${name} Inspired` : name;
+export const comboPath = (g: GiftSet) => `/attar/combo-${slugify(g.name)}/`; export const INSPIRED = new Set(['Tygar','Khamrah','Hugo Boss','Versace Eros','Prada Paradoxe','Paris Hilton Style','Dunhill Desire','Althair','Vibrato','Pacific Chill','Silver Mountain','Most Wanted','Madawi']); export const inspiredName = (name: string) => INSPIRED.has(name) ? `${name} Inspired` : name;
 
 export function findGiftFromUrl(): GiftSet | null {
   try {
