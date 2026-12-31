@@ -378,7 +378,7 @@ export const I18N: Record<LangKey, Record<string, string>> = {
     addSet: 'Add Combo to Bag',
     bespokeKick: 'Bespoke Curation',
     bespokeTitle: 'Build Your Own Combo',
-    bespokeDesc: 'Tell our Bashundhara City counter who you are buying for a tailored 2, 3, or 5-bottle box.',
+    bespokeDesc: 'Tell our Bashundhara City counter who you are buying for a tailored 2, 3, or 5-bottle combo.',
     chatWa: 'Chat on WhatsApp →',
     shKick: 'Direct from the Counter',
     shH1: 'See & hear from',
