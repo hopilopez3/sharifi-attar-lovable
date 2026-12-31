@@ -86,7 +86,7 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem('sh_v5_fav') || '[]'); } catch { return []; }
   });
 
-  const [bagOpen, setBagOpen] = useState(false);
+  const [bagOpen, setBagOpen] = useState(false); useEffect(()=>{const q=new URLSearchParams(window.location.search); if(q.get('search')) setCmdOpen(true); if(q.get('bag')) setBagOpen(true); const h=window.location.hash; if(h){const id=h==='#combo'?'gifts':h.slice(1); setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),350);} },[]);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
   const [mobOpen, setMobOpen] = useState(false);
@@ -385,18 +385,18 @@ export default function App() {
     <>
       <header className={`hdr ${scrolled ? 'scrolled' : ''}`} id="hdr">
         <div className="hdr__in">
-          <a href="#top" className="brand" aria-label="Sharifi Attar BD">
+          <a href="/#top" className="brand" aria-label="Sharifi Attar BD">
             <BrandMark size={34} gradId="shHeader" />
             <span>Sharifi Attar</span>
           </a>
           <nav aria-label="Primary">
             <ul className="nav">
-              <li><a href="#occasions">{t.navOcc}</a></li>
-              <li><a href="#vault">{t.navVault}</a></li>
-              <li><a href="#layering">{t.navLayer}</a></li>
-              <li><a href="#collection">{t.navCol}</a></li>
-              <li><a href="#gifts">{t.navGifts}</a></li>
-              <li><a href="#faq">{t.navFaq}</a></li><li><a href="/track-order/">{lang === 'bn' ? 'অর্ডার ট্র্যাক' : 'Track Order'}</a></li>
+              <li><a href="/#occasions">{t.navOcc}</a></li>
+              <li><a href="/#vault">{t.navVault}</a></li>
+              <li><a href="/#layering">{t.navLayer}</a></li>
+              <li><a href="/#collection">{t.navCol}</a></li>
+              <li><a href="/#gifts">{t.navGifts}</a></li>
+              <li><a href="/#faq">{t.navFaq}</a></li><li><a href="/track-order/">{lang === 'bn' ? 'অর্ডার ট্র্যাক' : 'Track Order'}</a></li>
             </ul>
           </nav>
           <div className="hdr__act">
@@ -438,13 +438,13 @@ export default function App() {
 
       <div className={`mob-nav ${mobOpen ? 'open' : ''}`}>
         <button type="button" className="x" onClick={() => setMobOpen(false)} aria-label="Close menu">✕</button>
-        <a href="#occasions" onClick={() => setMobOpen(false)}>{t.navOcc}</a>
-        <a href="#vault" onClick={() => setMobOpen(false)}>{t.navVault}</a>
-        <a href="#layering" onClick={() => setMobOpen(false)}>{t.navLayer}</a>
-        <a href="#collection" onClick={() => setMobOpen(false)}>{t.navCol}</a>
-        <a href="#gifts" onClick={() => setMobOpen(false)}>{t.navGifts}</a>
-        <a href="#faq" onClick={() => setMobOpen(false)}>{t.navFaq}</a><a href="/track-order/">{lang === 'bn' ? 'অর্ডার ট্র্যাক' : 'Track Order'}</a>
-        <a href="#boutique" onClick={() => setMobOpen(false)}>{t.navShowroom}</a>
+        <a href="/#occasions" onClick={() => setMobOpen(false)}>{t.navOcc}</a>
+        <a href="/#vault" onClick={() => setMobOpen(false)}>{t.navVault}</a>
+        <a href="/#layering" onClick={() => setMobOpen(false)}>{t.navLayer}</a>
+        <a href="/#collection" onClick={() => setMobOpen(false)}>{t.navCol}</a>
+        <a href="/#gifts" onClick={() => setMobOpen(false)}>{t.navGifts}</a>
+        <a href="/#faq" onClick={() => setMobOpen(false)}>{t.navFaq}</a><a href="/track-order/">{lang === 'bn' ? 'অর্ডার ট্র্যাক' : 'Track Order'}</a>
+        <a href="/#boutique" onClick={() => setMobOpen(false)}>{t.navShowroom}</a>
       </div>
 
       {isTrack ? <TrackOrderPage lang={lang} /> : (<><main id="top">
@@ -473,8 +473,8 @@ export default function App() {
               </h1>
               <p className="hero__lead">{t.hLead}</p>
               <div className="hero__ctas">
-                <a href="#vault" className="btn btn--gold">{t.hC1}</a>
-                <a href="#layering" className="link-u">{t.hC2}</a>
+                <a href="/#vault" className="btn btn--gold">{t.hC1}</a>
+                <a href="/#layering" className="link-u">{t.hC2}</a>
               </div>
               <div className="hero__stats">
                 <div><strong className="tab">{t.stat1v}</strong><span>{t.stat1l}</span></div>
@@ -1038,7 +1038,7 @@ export default function App() {
               </div>
               <p style={{ marginTop: '.85rem', fontSize: '.85rem', color: 'var(--stone)', maxWidth: '34ch' }}>{t.ftrDesc}</p>
             </div>
-            <div className="ftr-col"><h4>{t.ftrExplore}</h4><ul><li><a href="#occasions">{t.navOcc}</a></li><li><a href="#vault">{t.navVault}</a></li><li><a href="#layering">{t.navLayer}</a></li><li><a href="#collection">{t.navCol}</a></li><li><a href="#faq">{t.navFaq}</a></li><li><a href="/track-order/">{lang === 'bn' ? 'অর্ডার ট্র্যাক' : 'Track Order'}</a></li></ul></div>
+            <div className="ftr-col"><h4>{t.ftrExplore}</h4><ul><li><a href="/#occasions">{t.navOcc}</a></li><li><a href="/#vault">{t.navVault}</a></li><li><a href="/#layering">{t.navLayer}</a></li><li><a href="/#collection">{t.navCol}</a></li><li><a href="/#faq">{t.navFaq}</a></li><li><a href="/track-order/">{lang === 'bn' ? 'অর্ডার ট্র্যাক' : 'Track Order'}</a></li></ul></div>
             <div className="ftr-col"><h4>{t.ftrPolicies}</h4><ul><li><a href="/return-policy/" target="_blank" rel="noopener noreferrer">Return Policy (EN / BN)</a></li><li><a href="https://sharifiattar.pathao.shop/refund-policy" target="_blank" rel="noopener noreferrer">Refund Policy (EN / BN)</a></li><li><a href="https://sharifiattar.pathao.shop" target="_blank" rel="noopener noreferrer">Pathao Shop Store</a></li></ul></div>
             <div className="ftr-col"><h4>{t.ftrConnect}</h4><ul><li><a href={`https://wa.me/${WA}`} target="_blank" rel="noopener noreferrer">WhatsApp · 01620413401</a></li><li><a href="https://facebook.com/sharifiattar" target="_blank" rel="noopener noreferrer">Facebook · @sharifiattar</a></li><li><a href="https://instagram.com/sharifiattar" target="_blank" rel="noopener noreferrer">Instagram · @sharifiattar</a></li><li><a href="https://www.youtube.com/@sharifiattar" target="_blank" rel="noopener noreferrer">YouTube · @sharifiattar</a></li></ul></div>
           </div>
