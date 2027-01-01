@@ -1097,7 +1097,7 @@ export default function App() {
 
             </div>
             <div className="s-line"><span>{t.subtotal}</span><span className="tab">{fmtTaka(bagSub, lang)}</span></div>
-<div className="s-line"><span>Delivery</span><span className="tab">{ship === null ? 'Calculated from address' : fmtTaka(ship, lang) + ' (' + delivery.city + ')'}</span></div>
+<div className="s-line"><span>Delivery</span><span className="tab">{ship === null ? 'Calculated from address' : fmtTaka(ship, lang) + (delivery.city ? ' (' + delivery.city + ')' : '')}</span></div>
             <FreeDeliveryBar lang={lang} subtotal={bag.reduce((s,i)=>s+i.p*i.q,0)} addBag={addBag} /><CodForm bag={bag} waMessage={waMessage} subtotal={bagSub} onDelivery={(fee, city) => setDelivery({ fee, city })} onSuccess={() => toast('Order placed')} /><div className="s-line tot" style={{ display: 'none' }}><span>{t.total}</span><span className="tab">{fmtTaka(bagTotal, lang)}</span></div>
 
           </div>
