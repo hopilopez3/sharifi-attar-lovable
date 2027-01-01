@@ -6,10 +6,10 @@ export const comboPath = (g: GiftSet) => `/attar/combo-${slugify(g.name)}/`; exp
 export function findGiftFromUrl(): GiftSet | null {
   try {
     const path = window.location.pathname.replace(/\/+$/, '');
-    const m = path.match(/^\/(?:attar\/combo|combos)\/([a-z0-9-]+)$/i) || path.match(/^\/attar\/(combo-[a-z0-9-]+)$/i);
+    const m = path.match(/^\/(?:attar\/combo|combos)\/([a-z0-9-]+)$/i) || path.match(/^\/attar\/(combo-[a-z0-9-]+)$/i) || path.match(/^\/(combo-[a-z0-9-]+)$/i);
     if (!m) return null;
     const slug = m[1].toLowerCase().replace(/^combo-/, '');
-    return GIFTS.find((g) => slugify(g.name) === slug) || null;
+    return GIFTS.find((g) => slugify(g.name) === slug || slugify(g.name).startsWith(slug + '-')) || null;
   } catch { return null; }
 }
 
