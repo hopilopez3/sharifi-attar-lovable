@@ -1057,7 +1057,7 @@ export default function App() {
 
       {/* Command Search Palette */}
       <div className={`cmd-wrap ${cmdOpen ? 'open' : ''}`}>
-        <input ref={cmdInputRef} className="cmd-in" type="search" value={cmdQuery} onChange={(e) => setCmdQuery(e.target.value)} placeholder={t.cmdPh} autoComplete="off" />
+        <input autoFocus ref={cmdInputRef} className="cmd-in" type="search" value={cmdQuery} onChange={(e) => setCmdQuery(e.target.value)} placeholder={t.cmdPh} autoComplete="off" />
         <div className="cmd-list">
           {cmdMatches.length ? cmdMatches.map((o) => (
             <button key={o.id} type="button" className="cmd-it" onClick={() => openModal(o)}>
