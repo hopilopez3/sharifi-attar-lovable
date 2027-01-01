@@ -902,7 +902,7 @@ export default function App() {
         <section className="em-band" id="gifts">
           <div className="wrap">
             <div className="gf-hero">
-              <div className="gf-hero__m framed" role="button" tabIndex={0} onClick={() => { setModalGift({ id: 'PP9VZ6TQ', name: 'All-Rounder Discovery Pack', img: '585f1520-ba1f-457d-8a57-8d84fff0033c.webp', occ: 'Discovery', inc: t.gfHeroDesc, vars: [{ l: '5 × 3ML', p: 1499, o: 1895, s: '' }] }); setModalGiftVar(0); }}><img src={mediaUrl('585f1520-ba1f-457d-8a57-8d84fff0033c.webp')} alt="All-Rounder Discovery Pack" loading="lazy" decoding="async" /></div>
+              <div className="gf-hero__m framed" role="button" tabIndex={0} onClick={() => { openGift({ id: 'PP9VZ6TQ', name: 'All-Rounder Discovery Pack', img: '585f1520-ba1f-457d-8a57-8d84fff0033c.webp', occ: 'Discovery', inc: t.gfHeroDesc, vars: [{ l: '5 × 3ML', p: 1499, o: 1895, s: '' }] }); setModalGiftVar(0); }}><img src={mediaUrl('585f1520-ba1f-457d-8a57-8d84fff0033c.webp')} alt="All-Rounder Discovery Pack" loading="lazy" decoding="async" /></div>
               <div>
                 <span className="eyebrow">{t.gfKick}</span>
                 <h2 className="h2" style={{ marginTop: '.8rem' }}>All-Rounder <em className="foil">Discovery Pack</em></h2>
@@ -920,11 +920,11 @@ export default function App() {
                 const v = g.vars[idx];
                 return (
                   <article key={g.id} className="gf-card">
-                    <div className="gf-card__m" role="button" tabIndex={0} onClick={() => { setModalGift(g); setModalGiftVar(idx); }}><img src={mediaUrl(g.img)} alt={g.name} loading="lazy" decoding="async" /><span className="gf-card__b tab">{v.o > v.p ? '-' + Math.round((1 - v.p / v.o) * 100) + '%' : ''}</span></div>
+                    <div className="gf-card__m" role="button" tabIndex={0} onClick={() => openGift(g, idx)}><img src={mediaUrl(g.img)} alt={g.name} loading="lazy" decoding="async" /><span className="gf-card__b tab">{v.o > v.p ? '-' + Math.round((1 - v.p / v.o) * 100) + '%' : ''}</span></div>
                     <div className="gf-card__bd">
                       <span className="gf-card__occ">{g.occ}</span>
                       <h3>
-                        <a href={comboPath(g)} onClick={(e) => { e.preventDefault(); setModalGift(g); setModalGiftVar(idx); }}>{g.name}</a>
+                        <a href={comboPath(g)} onClick={(e) => { e.preventDefault(); openGift(g, idx); }}>{g.name}</a>
                       </h3>
                       <p>{g.inc}</p>
                       <div className="gf-foot">
