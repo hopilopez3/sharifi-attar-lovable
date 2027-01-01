@@ -530,3 +530,25 @@ body[data-lang="bn"] .faq-item summary{font-family:var(--bn);font-size:1.05rem;l
 @media(min-width:761px){.bag-details summary{pointer-events:none;cursor:default}}
 @media(max-width:760px){.bag-details summary{cursor:pointer}.bag-details .drawer_list{max-height:32dvh}}
 @media(max-width:640px){.modal{padding:.5rem}.m-card{max-height:96dvh!important;overflow-y:auto!important}.modal__grid{grid-template-columns:1fr}.modal__img{min-height:0;max-height:42dvh}.modal__img img{max-height:42dvh}.modal__body{max-height:none;padding:1.1rem!important}}
+
+/* Owner 2027-01-01: product modal side-by-side + whole-drawer scroll (final override) */
+.m-card,.modal__card{display:block!important;width:min(920px,94vw)!important;max-height:92dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.m-card>.modal__grid,.modal__card>.modal__grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch!important;width:100%!important}
+.modal__img,.modal_media{min-height:0!important;max-height:92dvh!important;overflow:hidden!important}
+.modal__img img,.modal_media img{width:100%!important;height:100%!important;max-height:92dvh!important;object-fit:cover!important;display:block!important}
+.modal__body{overflow-y:auto!important;max-height:92dvh!important;min-width:0!important;padding-bottom:2rem!important}
+.modal__x,.modal__close{z-index:50!important;pointer-events:auto!important}
+.drawer{overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding-bottom:7rem}
+.drawer__h{position:sticky!important;top:0!important;z-index:20!important}
+.bag-details{flex:none!important;min-height:auto!important}
+.bag-details .drawer_list,.bag-details .drawer__list,.drawer__list,.drawer_list{max-height:none!important;overflow:visible!important}
+.drawer__f{flex:none!important;min-height:auto!important;overflow:visible!important;max-height:none!important;padding-bottom:calc(7rem + env(safe-area-inset-bottom))!important}
+.drawer__f button[type=submit]{position:sticky!important;bottom:calc(.75rem + env(safe-area-inset-bottom))!important;z-index:30!important;box-shadow:0 -12px 28px rgba(0,0,0,.45),0 10px 24px rgba(0,0,0,.35)!important}
+@media(max-width:760px){.m-card,.modal__card{width:96vw!important;max-height:96dvh!important}.m-card>.modal__grid,.modal__card>.modal__grid{grid-template-columns:minmax(0,1fr)!important}.modal__img,.modal_media{max-height:42dvh!important}.modal__img img,.modal_media img{height:42dvh!important;max-height:42dvh!important}.modal__body{max-height:none!important;overflow:visible!important}}
+
+.m-card:has(>.m-media){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch!important;overflow:hidden!important}
+.m-card:has(>.modal__grid){display:block!important;overflow-y:auto!important}
+.m-media{min-height:0!important;max-height:92dvh!important;overflow:hidden!important}
+.m-media img{width:100%!important;height:100%!important;max-height:92dvh!important;object-fit:cover!important;display:block!important}
+.m-body{overflow-y:auto!important;max-height:92dvh!important;min-width:0!important;padding-bottom:2rem!important}
+@media(max-width:760px){.m-card:has(>.m-media){grid-template-columns:minmax(0,1fr)!important;overflow-y:auto!important;max-height:96dvh!important}.m-media{max-height:42dvh!important}.m-media img{height:42dvh!important;max-height:42dvh!important}.m-body{max-height:none!important;overflow:visible!important}}
