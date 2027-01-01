@@ -563,3 +563,24 @@ body[data-lang="bn"] .faq-item summary{font-family:var(--bn);font-size:1.05rem;l
 main main h1,main>article h1,.seo h1,.seo-page h1,.landing h1,article.seo h1{font-size:clamp(2rem,4.5vw,3.2rem)!important;line-height:1.12!important;margin:.7em 0 .45em!important}
 main main h2,main>article h2,.seo h2,.seo-page h2,.landing h2,article.seo h2{font-size:clamp(1.5rem,3vw,2.1rem)!important;line-height:1.2!important;margin:1.1em 0 .5em!important}
 main main h3,main>article h3,.seo h3,.seo-page h3,.landing h3,article.seo h3{font-size:clamp(1.2rem,2.2vw,1.5rem)!important;line-height:1.25!important;margin:1em 0 .45em!important}
+
+/* Owner restore: dark emerald product+combo modals, high-contrast cream/gold text */
+.m-card,.modal__card{background:linear-gradient(160deg,#123025 0%,#0d231b 55%,#071510 100%)!important;color:#f7f1e5!important;border:1px solid rgba(216,176,91,.5)!important;box-shadow:0 30px 80px rgba(0,0,0,.65)!important}
+.m-body,.modal__body{background:transparent!important;color:#f7f1e5!important}
+.m-card h2,.m-card h3,.m-title,.modal__card h2,.modal__card h3,.modal__title{color:#fcf9f2!important;opacity:1!important}
+.m-card p,.m-card li,.m-notes,.modal__card p,.modal__card li,.modal__desc,.modal__acc,.modal__note,.modal__notes{color:#ece2cb!important;opacity:1!important}
+.m-card .eyebrow,.modal__card .eyebrow{color:#f7df9f!important;opacity:1!important}
+.m-card .ac{background:rgba(247,241,229,.06)!important;border:1px solid rgba(216,176,91,.28)!important}
+.m-card .ac span{color:#d8b05b!important;opacity:1!important}
+.m-card .ac strong{color:#f7f1e5!important;opacity:1!important}
+.m-vessel-note{color:#ece2cb!important;background:rgba(247,241,229,.06)!important;border:1px solid rgba(216,176,91,.28)!important;opacity:1!important}
+.m-p,.m-p *,.modal__price,.modal__price *{color:#f7df9f!important;opacity:1!important}
+.m-sz-b button,.modal__var{color:#f7f1e5!important;background:rgba(247,241,229,.07)!important;border:1px solid rgba(216,176,91,.45)!important;opacity:1!important}
+.m-sz-b button.active,.m-sz-b button.is-on,.m-sz-b button[aria-pressed="true"],.modal__var.is-on,.modal__var.active,.modal__var[aria-pressed="true"]{background:#d8b05b!important;color:#141816!important;border-color:#f7df9f!important}
+.related h3{color:#fcf9f2!important;opacity:1!important}
+.related__card{background:rgba(247,241,229,.06)!important;color:#f7f1e5!important;border:1px solid rgba(216,176,91,.3)!important;opacity:1!important}
+.related__card strong{color:#f7f1e5!important;opacity:1!important}
+.related__card small{color:#f7df9f!important;opacity:1!important}
+.m-card .x-btn,.m-x,.modal__x,.modal__close{background:rgba(7,21,16,.88)!important;color:#f7df9f!important;border:1px solid rgba(216,176,91,.6)!important;opacity:1!important}
+.m-card .btn--outline,.modal__card .btn--outline{color:#f7df9f!important;border-color:rgba(216,176,91,.6)!important;background:transparent!important;opacity:1!important}
+.m-card svg text,.modal__card svg text{fill:#ece2cb!important;opacity:1!important}
