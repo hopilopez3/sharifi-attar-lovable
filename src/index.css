@@ -558,3 +558,8 @@ body[data-lang="bn"] .faq-item summary{font-family:var(--bn);font-size:1.05rem;l
 .modal__body,.m-body{background:#f6efe2!important;color:#2a2118!important}
 .modal__body h3,.m-body h3,.modal__body h2,.m-body h2{color:#141816!important;opacity:1!important}
 .modal__body p,.m-body p,.m-notes,.modal__notes{color:#4a3f30!important;opacity:1!important}
+
+/* Minor leftovers 2027-01-01: guide/collection/SEO headings */
+main main h1,main>article h1,.seo h1,.seo-page h1,.landing h1,article.seo h1{font-size:clamp(2rem,4.5vw,3.2rem)!important;line-height:1.12!important;margin:.7em 0 .45em!important}
+main main h2,main>article h2,.seo h2,.seo-page h2,.landing h2,article.seo h2{font-size:clamp(1.5rem,3vw,2.1rem)!important;line-height:1.2!important;margin:1.1em 0 .5em!important}
+main main h3,main>article h3,.seo h3,.seo-page h3,.landing h3,article.seo h3{font-size:clamp(1.2rem,2.2vw,1.5rem)!important;line-height:1.25!important;margin:1em 0 .45em!important}
