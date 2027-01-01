@@ -86,7 +86,7 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem('sh_v5_fav') || '[]'); } catch { return []; }
   });
 
-  const [bagOpen, setBagOpen] = useState(false); useEffect(()=>{const q=new URLSearchParams(window.location.search); if(q.get('search')) setCmdOpen(true); if(q.get('bag')) setBagOpen(true); const h=window.location.hash; if(h){const id=h==='#combo'?'gifts':h.slice(1); setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),350);} },[]);
+  const [bagOpen, setBagOpen] = useState(false); useEffect(() => { const gift = findGiftFromUrl(); const oil = gift ? null : findOilFromUrl(); if (gift) { setModalGift(gift); setModalOil(null); } else if (oil) { setModalOil(oil); setModalGift(null); } }, []); useEffect(()=>{const q=new URLSearchParams(window.location.search); if(q.get('search')) setCmdOpen(true); if(q.get('bag')) setBagOpen(true); const h=window.location.hash; if(h){const id=h==='#combo'?'gifts':h.slice(1); setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),350);} },[]);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
   const [mobOpen, setMobOpen] = useState(false);
@@ -437,7 +437,7 @@ export default function App() {
       </header>
 
       <div className={`mob-nav ${mobOpen ? 'open' : ''}`}>
-        <button type="button" className="x" onClick={() => setMobOpen(false)} aria-label="Close menu">✕</button>
+        <button type="button" className="x" onClick={() => setMobOpen(false)} aria-label="Close menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f7f1e5" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
         <a href="/#occasions" onClick={() => setMobOpen(false)}>{t.navOcc}</a>
         <a href="/#vault" onClick={() => setMobOpen(false)}>{t.navVault}</a>
         <a href="/#layering" onClick={() => setMobOpen(false)}>{t.navLayer}</a>
@@ -920,7 +920,7 @@ export default function App() {
                 const v = g.vars[idx];
                 return (
                   <article key={g.id} className="gf-card">
-                    <div className="gf-card__m" role="button" tabIndex={0} onClick={() => { setModalGift(g); setModalGiftVar(idx); }}><img src={mediaUrl(g.img)} alt={g.name} loading="lazy" decoding="async" /><span className="gf-card__b tab">{v.s}</span></div>
+                    <div className="gf-card__m" role="button" tabIndex={0} onClick={() => { setModalGift(g); setModalGiftVar(idx); }}><img src={mediaUrl(g.img)} alt={g.name} loading="lazy" decoding="async" /><span className="gf-card__b tab">{v.o > v.p ? '-' + Math.round((1 - v.p / v.o) * 100) + '%' : ''}</span></div>
                     <div className="gf-card__bd">
                       <span className="gf-card__occ">{g.occ}</span>
                       <h3>
@@ -1070,7 +1070,7 @@ export default function App() {
 
       {/* Order Bag Drawer */}
       <aside className={`drawer ${bagOpen ? 'open' : ''}`}>
-        <div className="drawer__h"><h2>{t.bagTitle}</h2><button type="button" className="x-btn" onClick={() => setBagOpen(false)} aria-label="Close bag">✕</button></div>
+        <div className="drawer__h"><h2>{t.bagTitle}</h2><button type="button" className="x-btn" onClick={() => setBagOpen(false)} aria-label="Close bag"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f7f1e5" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
         <details className="bag-details" open><summary>{bagCount} {lang === 'bn' ? 'টি আইটেম' : 'items'} · {fmtTaka(bagSub, lang)} — {lang === 'bn' ? 'দেখুন / লুকান' : 'view items'}</summary><div className="drawer__list">
           {!bag.length ? (
             <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--ink-m)' }}>
@@ -1108,7 +1108,7 @@ export default function App() {
       {modalOil && (
         <div className="modal open" role="dialog" aria-modal="true" aria-label={modalOil.name} onClick={(e) => { if (e.target === e.currentTarget) closeModal(); setModalGift(null); }}>
           <div className="m-card">
-            <button type="button" className="x-btn m-x" onClick={closeModal} aria-label="Close modal">✕</button>
+            <button type="button" className="x-btn m-x" onClick={closeModal} aria-label="Close modal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f7f1e5" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
             <div className="m-media"><img src={mediaUrl(modalOil.img)} alt={`${inspiredName(modalOil.name)} attar price in Bangladesh`} /></div>
             <div className="m-body">
               <span className="eyebrow eyebrow--bare">{famLabels[modalOil.family]} · {modalOil.long}</span>
@@ -1126,7 +1126,7 @@ export default function App() {
               <div className="m-sz">
                 <div className="m-sz-b">
                   {(['3ML', '6ML', '12ML'] as SizeKey[]).map((s) => (
-                    <button key={s} type="button" className={modalSize === s ? 'active' : ''} onClick={() => setModalSize(s)}><img src={VESSEL_IMAGES[s]} alt={`${s} roll-on bottle`} loading="lazy" style={{width:34,height:44,objectFit:'cover',borderRadius:6,display:'block',margin:'0 auto 4px'}} />{s}</button>
+                    <button key={s} type="button" className={'m-size-card' + (modalSize === s ? ' active' : '')} aria-pressed={modalSize === s} onClick={() => setModalSize(s)}><img src={VESSEL_IMAGES[s]} alt={`${s} roll-on bottle`} loading="lazy" className="m-size-card__img" style={{height:s === '3ML' ? 64 : s === '6ML' ? 84 : 104}} /><span className="m-size-card__size">{s}</span><span className="m-size-card__price tab">{fmtTaka(oilPrice(modalOil, s), lang)}</span></button>
                   ))}
                 </div>
                 <div className="m-p tab">{fmtTaka(oilPrice(modalOil, modalSize), lang)}</div>
@@ -1140,4 +1140,4 @@ export default function App() {
         </div>
       )}
 
-      {modalGift && (<div className="modal open" role="dialog" aria-modal="true" aria-label={modalGift.name} onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}><div className="modal__card"><button className="modal__x modal__close" onClick={closeModal} aria-label={t.modalClose}>✕</button><div className="modal__grid"><div className="modal__img"><img src={mediaUrl(modalGift.img)} alt={modalGift.name} /></div><div className="modal__body"><div className="kicker">{t.gfKicker}</div><h3 className="modal__title">{modalGift.name}</h3><div className="modal__acc">{modalGift.inc}</div><p className="modal__desc">{modalGift.inc}</p><div className="sizes">{modalGift.vars.map((v, i) => (<button key={v.l} type="button" className={'size' + (modalGiftVar === i ? ' on' : '')} onClick={() => setModalGiftVar(i)}>{v.l}</button>))}</div><div className="modal__price">{fmtTaka(modalGift.vars[modalGiftVar]?.p ?? modalGift.vars[0].p)}</div><div className="modal__ctas"><button className="btn btn btn--gold" onClick={() => { addBag({id:modalGift.id,k:modalGift.id+modalGift.vars[modalGiftVar].l,n:modalGift.name,v:modalGift.vars[modalGiftVar].l,p:modalGift.vars[modalGiftVar].p}); setModalGift(null); setBagOpen(true); }}>{t.addToBag}</button><a className="btn btn-wa" href={WA+'?text='+encodeURIComponent('Assalamu Alaikum! I want to order '+modalGift.name+' ('+modalGift.vars[modalGiftVar].l+')')} target="_blank" rel="noreferrer">{lang==='bn'?'হোয়াটসঅ্যাপে অর্ডার করুন':'Order on WhatsApp'}</a></div><div className="modal__note">{t.modalBottleNote}</div></div></div></div></div>)} {toastMsg && <div className="toast" role="status">{toastMsg}</div>} </> ); }
+      {modalGift && (<div className="modal open" role="dialog" aria-modal="true" aria-label={modalGift.name} onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}><div className="modal__card"><button className="modal__x modal__close" onClick={closeModal} aria-label={t.modalClose}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f7f1e5" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button><div className="modal__grid"><div className="modal__img"><img src={mediaUrl(modalGift.img)} alt={modalGift.name} /></div><div className="modal__body"><div className="kicker">{t.gfKicker}</div><h3 className="modal__title">{modalGift.name}</h3><div className="modal__acc">{modalGift.inc}</div><p className="modal__desc">{modalGift.inc}</p><div className="sizes">{modalGift.vars.map((v, i) => (<button key={v.l} type="button" className={'size' + (modalGiftVar === i ? ' on' : '')} onClick={() => setModalGiftVar(i)}>{v.l}</button>))}</div><div className="modal__price">{fmtTaka(modalGift.vars[modalGiftVar]?.p ?? modalGift.vars[0].p)}</div><div className="modal__ctas"><button className="btn btn btn--gold" onClick={() => { addBag({id:modalGift.id,k:modalGift.id+modalGift.vars[modalGiftVar].l,n:modalGift.name,v:modalGift.vars[modalGiftVar].l,p:modalGift.vars[modalGiftVar].p}); setModalGift(null); setBagOpen(true); }}>{t.addToBag}</button><a className="btn btn-wa" href={WA+'?text='+encodeURIComponent('Assalamu Alaikum! I want to order '+modalGift.name+' ('+modalGift.vars[modalGiftVar].l+')')} target="_blank" rel="noreferrer">{lang==='bn'?'হোয়াটসঅ্যাপে অর্ডার করুন':'Order on WhatsApp'}</a></div><div className="modal__note">{t.modalBottleNote}</div></div></div></div></div>)} {toastMsg && <div className="toast" role="status">{toastMsg}</div>} </> ); }
