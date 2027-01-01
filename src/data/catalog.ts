@@ -628,7 +628,7 @@ export function mediaUrl(img: string): string {
 
 const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
 export function toBnNum(val: string | number): string {
-  return String(val).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+  const digits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯']; return String(val).replace(/[0-9]/g, (d) => digits[Number(d)]);
 }
 
 export function fmtTaka(n: number, lang: LangKey = 'en'): string {
