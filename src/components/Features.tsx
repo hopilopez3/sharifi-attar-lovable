@@ -76,7 +76,7 @@ function relatedOils(oil: Oil): Oil[] {
 export function RelatedOils({ oil, lang, onOpen }: { oil: Oil; lang: LangKey; onOpen: (o: Oil) => void }) {
   return (<div className="related"><h3>{lang === 'bn' ? 'আপনার আরও পছন্দ হতে পারে' : 'You may also like'}</h3><div className="related__grid">
     {relatedOils(oil).map((o) => (<button key={o.id} type="button" className="related__card" onClick={() => onOpen(o)}>
-      <img src={mediaUrl(o.img)} alt={`${inspiredName(o.name)} attar price in Bangladesh`} loading="lazy" decoding="async" />
+      <img src={mediaUrl(o.img)} alt={`${inspiredName(o.name)} attar price in Bangladesh`} loading="eager" decoding="async" />
       <span><strong>{inspiredName(o.name)}</strong><small>{lang === 'bn' ? 'শুরু ' : 'from '}{fmtTaka(oilPrice(o, '3ML'), lang)}</small></span>
     </button>))}
   </div></div>);
@@ -87,11 +87,11 @@ export function RelatedGifts({ gift, lang, onOpenGift, onOpenOil }: { gift: Gift
   const single = OILS.find((o) => gift.inc.toLowerCase().includes(o.name.toLowerCase())) || OILS[0];
   return (<div className="related"><h3>{lang === 'bn' ? 'আপনার আরও পছন্দ হতে পারে' : 'You may also like'}</h3><div className="related__grid">
     {others.map((g) => (<button key={g.id} type="button" className="related__card" onClick={() => onOpenGift(g)}>
-      <img src={mediaUrl(g.img)} alt={g.name} loading="lazy" decoding="async" />
+      <img src={mediaUrl(g.img)} alt={g.name} loading="eager" decoding="async" />
       <span><strong>{g.name}</strong><small>{lang === 'bn' ? 'শুরু ' : 'from '}{fmtTaka(Math.min(...g.vars.map((v) => v.p)), lang)}</small></span>
     </button>))}
     <button type="button" className="related__card" onClick={() => onOpenOil(single)}>
-      <img src={mediaUrl(single.img)} alt={`${inspiredName(single.name)} attar price in Bangladesh`} loading="lazy" decoding="async" />
+      <img src={mediaUrl(single.img)} alt={`${inspiredName(single.name)} attar price in Bangladesh`} loading="eager" decoding="async" />
       <span><strong>{single.name}</strong><small>{lang === 'bn' ? 'শুরু ' : 'from '}{fmtTaka(oilPrice(single, '3ML'), lang)}</small></span>
     </button>
   </div></div>);
