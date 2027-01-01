@@ -631,8 +631,49 @@ export function toBnNum(val: string | number): string {
   const digits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯']; return String(val).replace(/[0-9]/g, (d) => digits[Number(d)]);
 }
 
+export function safeNum(v: unknown): number { const n = typeof v === 'string' ? Number(v.replace(/[^0-9.\-]/g, '')) : Number(v as number); return Number.isFinite(n) ? n : 0; }
+export function safeQty(v: unknown): number { return Math.min(99, Math.max(1, Math.round(safeNum(v)) || 1)); }
+/* Repair/migrate any saved bag shape (old combos, renamed fields, string prices,
+   missing name/price, even a bare id spread into numeric keys) into valid items.
+   Known oils/combos are re-priced and re-named from the catalogue; unknown items
+   are kept only when they carry a usable name and price, otherwise dropped so a
+   bad row can never turn the subtotal, delivery or order total into NaN. */
+export function repairBag(raw: unknown): BagItem[] {
+  const arr: unknown[] = Array.isArray(raw) ? raw : raw && typeof raw === 'object' ? ((raw as any).items || (raw as any).bag || (raw as any).cart || []) : [];
+  const out = new Map<string, BagItem>();
+  for (const r of arr) {
+    if (!r || typeof r !== 'object') continue;
+    const x = r as Record<string, unknown>;
+    const str = (...ks: string[]) => { for (const k of ks) { const v = x[k]; if (typeof v === 'string' && v.trim()) return v.trim(); if (typeof v === 'number' && Number.isFinite(v)) return String(v); } return ''; };
+    const spreadId = Object.keys(x).filter((k) => /^\d+$/.test(k)).sort((a, b) => Number(a) - Number(b)).map((k) => String(x[k] ?? '')).join('');
+    const key = str('k', 'key');
+    const rawId = str('id', 'productId', 'sku', 'oilId', 'giftId', 'comboId') || key.split(/__|\|/)[0] || spreadId;
+    const rawName = str('n', 'name', 'title');
+    const rawVar = str('v', 'variant', 'size', 'option', 'pack') || key.split(/__|\|/)[1] || '';
+    const rawPrice = safeNum(x.p ?? x.price ?? x.unitPrice ?? x.amount);
+    const q = safeQty(x.q ?? x.qty ?? x.quantity ?? x.count ?? 1);
+    const slug = slugify(rawName); const idSlug = slugify(rawId);
+    let item: BagItem | null = null;
+    const gift = GIFTS.find((g) => g.id === rawId || slugify(g.name) === slug || slugify(g.name) === idSlug || (key.startsWith(g.id + '__') || key.startsWith(g.id + '|')))
+      || (/discovery/.test(slug + ' ' + idSlug) ? GIFTS.find((g) => /discovery/i.test(g.name)) : undefined)
+      || GIFTS.find((g) => !!slug && (slugify(g.name).includes(slug) || slug.includes(slugify(g.name))));
+    if (gift) {
+      const variant = gift.vars.find((v) => v.l === rawVar || v.s === rawVar || slugify(v.l) === slugify(rawVar)) || gift.vars.find((v) => v.p === rawPrice) || gift.vars[0];
+      if (variant) item = { k: gift.id + '__' + variant.l, id: gift.id, n: gift.name, v: variant.l, p: safeNum(variant.p), q };
+    } else {
+      const oil = OILS.find((o) => o.id === rawId || slugify(o.name) === slug || oilSlug(o) === slug || oilSlug(o) === idSlug || (key.startsWith(o.id + '__') || key.startsWith(o.id + '|')));
+      if (oil) { const size = (/12/.test(rawVar) ? '12ML' : /6/.test(rawVar) ? '6ML' : '3ML') as SizeKey; item = { k: oil.id + '__' + size, id: oil.id, n: oil.name, v: size, p: safeNum(oilPrice(oil, size)), q }; }
+      else if (rawName && rawPrice > 0) item = { k: key || slug, id: rawId || slug, n: rawName, v: rawVar, p: Math.round(rawPrice), q };
+    }
+    if (!item || !item.n || !(item.p > 0)) continue;
+    const prev = out.get(item.k);
+    if (prev) prev.q = safeQty(prev.q + item.q); else out.set(item.k, item);
+  }
+  return [...out.values()];
+}
+export function bagSubtotal(items: unknown): number { return repairBag(items).reduce((s, i) => s + safeNum(i.p) * safeQty(i.q), 0); }
 export function fmtTaka(n: number, lang: LangKey = 'en'): string {
-  const formatted = '৳' + n.toLocaleString('en-IN');
+  const formatted = '৳' + safeNum(n).toLocaleString('en-IN');
   return lang === 'bn' ? toBnNum(formatted) : formatted + ' BDT';
 }
     

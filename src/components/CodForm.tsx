@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { BagItem } from '../data/catalog';
-import { WA } from '../data/catalog';
+import { WA, repairBag, safeNum } from '../data/catalog';
 
 interface Area { id: number; name: string }
 interface Zone { id: number; name: string; areas: Area[] }
@@ -39,7 +39,7 @@ function detect(address: string, cities: City[]) {
   return rival ? { ambiguous: true as const } : { ambiguous: false as const, ...top };
 }
 
-export function CodForm({ bag, waMessage, subtotal, onDelivery, onSuccess }: Props) {
+export function CodForm({ bag: rawBag, waMessage, subtotal: rawSubtotal, onDelivery, onSuccess }: Props) { const bag = repairBag(rawBag); const subtotal = safeNum(rawSubtotal);
   const [cities, setCities] = useState<City[]>([]);
   const [locError, setLocError] = useState('');
   const [name, setName] = useState('');

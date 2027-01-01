@@ -8,7 +8,7 @@ import {
   FAM_I18N,
   FAQ_ITEMS,
   FamilyKey,
-  fmtTaka,
+  fmtTaka, repairBag, safeNum, safeQty, bagSubtotal,
   GIFTS, GiftSet,
   HERO_CHIPS,
   I18N,
@@ -80,7 +80,7 @@ export default function App() {
   const [giftVars, setGiftVars] = useState<Record<string, number>>({ '9PKOBQ7S': 1 });
 
   const [bag, setBag] = useState<BagItem[]>(() => {
-    try { return JSON.parse(localStorage.getItem('sh_v5_bag') || '[]'); } catch { return []; }
+    const keys = ['sh_v5_bag', 'sh_v4_bag', 'sh_v3_bag', 'sharifi_bag', 'sa_bag', 'bag', 'cart']; for (const k of keys) { try { const repaired = repairBag(JSON.parse(localStorage.getItem(k) || '[]')); if (repaired.length) return repaired; } catch {} } return [];
   });
   const [favs, setFavs] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem('sh_v5_fav') || '[]'); } catch { return []; }
@@ -315,12 +315,12 @@ export default function App() {
   }, [cmdQuery, famLabels]);
 
   const addBag = (item: { id: string; n: string; v: string; p: number }) => {
-    const k = `${item.id}__${item.v}`;
+    const clean = repairBag([{ ...item, q: 1 }])[0]; if (!clean) return; const k = clean.k;
     setBag((prev) => {
-      const ex = prev.find((x) => x.k === k);
-      return ex ? prev.map((x) => (x.k === k ? { ...x, q: x.q + 1 } : x)) : [...prev, { ...item, k, q: 1 }];
+      const base = repairBag(prev); const ex = base.find((x) => x.k === k);
+      return ex ? base.map((x) => (x.k === k ? { ...x, q: safeQty(safeNum(x.q) + 1) } : x)) : [...base, clean];
     });
-    toast(`${t.toastAdded} ${item.n} (${item.v})`);
+    toast(`${t.toastAdded} ${clean.n} (${clean.v})`);
   };
 
   const toggleFav = (id: string, e: React.MouseEvent) => {
@@ -348,14 +348,15 @@ export default function App() {
     } catch { /* ignore */ }
   };
 
-  const openGift = (g: GiftSet, idx = 0) => { setModalOil(null); setModalGift(g); setModalGiftVar(idx); window.history.pushState(null, '', comboPath(g)); }; const bagCount = bag.reduce((s, i) => s + i.q, 0);
-  const bagSub = bag.reduce((s, i) => s + i.p * i.q, 0);
-  const ship = delivery.fee;
-  const bagTotal = bag.length ? bagSub + (ship || 0) : 0; const bagImg = (id: string) => { const o = OILS.find((x) => x.id === id); if (o) return mediaUrl(o.img); const g = GIFTS.find((x) => x.id === id); if (g) return mediaUrl(g.img); return mediaUrl('585f1520-ba1f-457d-8a57-8d84fff0033c.webp'); };
+  const openGift = (g: GiftSet, idx = 0) => { setModalOil(null); setModalGift(g); setModalGiftVar(idx); window.history.pushState(null, '', comboPath(g)); }; const bagCount = repairBag(bag).reduce((s, i) => s + safeQty(i.q), 0);
+  const bagItems = repairBag(bag); const bagSub = bagSubtotal(bagItems);
+  useEffect(() => { document.body.classList.toggle('bag-open', bagOpen); document.documentElement.classList.toggle('bag-open', bagOpen); return () => { document.body.classList.remove('bag-open'); document.documentElement.classList.remove('bag-open'); }; }, [bagOpen]);
+  const ship = delivery.fee === null ? null : safeNum(delivery.fee);
+  const bagTotal = bagItems.length ? safeNum(bagSub) + safeNum(ship || 0) : 0; const bagImg = (id: string) => { const o = OILS.find((x) => x.id === id); if (o) return mediaUrl(o.img); const g = GIFTS.find((x) => x.id === id); if (g) return mediaUrl(g.img); return mediaUrl('585f1520-ba1f-457d-8a57-8d84fff0033c.webp'); };
   const waMessage = [
     'Assalamu Alaikum! Order from Sharifi Attar BD (sharifiattar.com):',
     '',
-    ...bag.map((i, x) => `${x + 1}. ${i.n} (${i.v}) × ${i.q} - ${fmtTaka(i.p * i.q)}`),
+    ...bagItems.map((i, x) => `${x + 1}. ${i.n} (${i.v}) × ${safeQty(i.q)} - ${fmtTaka(safeNum(i.p) * safeQty(i.q))}`),
     '',
     `Subtotal: ${fmtTaka(bagSub)}`,
     ship === null ? 'Delivery: calculated from address' : `Delivery (${delivery.city}): ${fmtTaka(ship)}`,
@@ -1072,33 +1073,33 @@ export default function App() {
       <aside className={`drawer ${bagOpen ? 'open' : ''}`}>
         <div className="drawer__h"><h2>{t.bagTitle}</h2><button type="button" className="x-btn" onClick={() => setBagOpen(false)} aria-label="Close bag"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f7f1e5" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
         <div className="bag-scroll"><details className="bag-details" open><summary>{bagCount} {lang === 'bn' ? 'টি আইটেম' : 'items'} · {fmtTaka(bagSub, lang)} — {lang === 'bn' ? 'দেখুন / লুকান' : 'view items'}</summary><div className="drawer__list">
-          {!bag.length ? (
+          {!bagItems.length ? (
             <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--ink-m)' }}>
               <p style={{ fontFamily: 'var(--serif)', fontSize: '1.4rem', color: 'var(--ink)' }}>{t.bagEmpty}</p>
               <span>{t.bagEmptySub}</span>
             </div>
-          ) : bag.map((i) => (
+          ) : bagItems.map((i) => (
             <div key={i.k} className="b-it"><img className="b-it__img" src={bagImg(i.id)} alt={i.n} loading="lazy" />
               <div><strong>{i.n}</strong><small>{i.v}</small></div>
-              <b className="tab">{fmtTaka(i.p * i.q, lang)}</b>
+              <b className="tab">{fmtTaka(safeNum(i.p) * safeQty(i.q), lang)}</b>
               <div className="b-it__c">
                 <div className="qty">
-                  <button type="button" onClick={() => setBag((p) => p.map((x) => (x.k === i.k ? { ...x, q: x.q - 1 } : x)).filter((x) => x.q > 0))}>−</button>
-                  <span className="tab">{i.q}</span>
-                  <button type="button" onClick={() => setBag((p) => p.map((x) => (x.k === i.k ? { ...x, q: x.q + 1 } : x)))}>+</button>
+                  <button type="button" onClick={() => setBag((p) => p.map((x) => (x.k === i.k ? { ...x, q: safeNum(x.q) - 1 } : x)).filter((x) => x.q > 0))}>−</button>
+                  <span className="tab">{safeQty(i.q)}</span>
+                  <button type="button" onClick={() => setBag((p) => p.map((x) => (x.k === i.k ? { ...x, q: safeQty(safeNum(x.q) + 1) } : x)))}>+</button>
                 </div>
                 <button type="button" onClick={() => setBag((p) => p.filter((x) => x.k !== i.k))} style={{ fontSize: '.68rem', letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--ornate)' }}>{t.remove}</button>
               </div>
             </div>
           ))}
-        </div></details> {bag.length > 0 && (<div className="drawer__f"><div>
+        </div></details> {bagItems.length > 0 && (<div className="drawer__f"><div>
 
 
 
             </div>
             <div className="s-line"><span>{t.subtotal}</span><span className="tab">{fmtTaka(bagSub, lang)}</span></div>
 <div className="s-line"><span>Delivery</span><span className="tab">{ship === null ? 'Calculated from address' : fmtTaka(ship, lang) + (delivery.city ? ' (' + delivery.city + ')' : '')}</span></div>
-            <FreeDeliveryBar lang={lang} subtotal={bag.reduce((s,i)=>s+i.p*i.q,0)} addBag={addBag} /><CodForm bag={bag} waMessage={waMessage} subtotal={bagSub} onDelivery={(fee, city) => setDelivery({ fee, city })} onSuccess={() => toast('Order placed')} /><div className="s-line tot" style={{ display: 'none' }}><span>{t.total}</span><span className="tab">{fmtTaka(bagTotal, lang)}</span></div>
+            <FreeDeliveryBar lang={lang} subtotal={bagSub} addBag={addBag} /><CodForm bag={bagItems} waMessage={waMessage} subtotal={bagSub} onDelivery={(fee, city) => setDelivery({ fee, city })} onSuccess={() => toast('Order placed')} /><div className="s-line tot" style={{ display: 'none' }}><span>{t.total}</span><span className="tab">{fmtTaka(bagTotal, lang)}</span></div>
 
           </div>
         )}
@@ -1122,7 +1123,7 @@ export default function App() {
                 </div>
                 <RadarChart values={modalOil.r} size={156} lang={lang} />
               </div>
-              <div className="m-vessel-note">{modalOil.disclaimer ? modalOil.disclaimer + ' ' : ''}{t.modalBottleNote}</div><RelatedOils oil={modalOil} lang={lang} onOpen={(o) => openModal(o)} /><StickyBuyBar label={`${modalOil.name} · ${modalSize}`} price={fmtTaka(oilPrice(modalOil, modalSize), lang)} lang={lang} onAdd={() => { addBag(modalOil.id, modalOil.name, modalSize, oilPrice(modalOil, modalSize)); closeModal(); setBagOpen(true); }} />
+              <div className="m-vessel-note">{modalOil.disclaimer ? modalOil.disclaimer + ' ' : ''}{t.modalBottleNote}</div><RelatedOils oil={modalOil} lang={lang} onOpen={(o) => openModal(o)} /><StickyBuyBar label={`${modalOil.name} · ${modalSize}`} price={fmtTaka(oilPrice(modalOil, modalSize), lang)} lang={lang} onAdd={() => { addBag({ id: modalOil.id, n: modalOil.name, v: modalSize, p: oilPrice(modalOil, modalSize) }); closeModal(); setBagOpen(true); }} />
               <div className="m-sz">
                 <div className="m-sz-b">
                   {(['3ML', '6ML', '12ML'] as SizeKey[]).map((s) => (
