@@ -374,7 +374,7 @@ export const I18N: Record<LangKey, Record<string, string>> = {
     cpdLabel: 'Cost Per Day',
     pureOil: 'Pure Oil',
     gfKick: 'Curated combo packs & Duos',
-    gfHeroDesc: 'Five best-sellers together in 3ML ornate roll-on domes: Jannatul Ferdous, Dunhill Desire, Versace Eros, Pacific Chill & Baccarat Rouge (5 × 3ML).',
+    gfHeroDesc: 'Five best-sellers together in 3ML ornate roll-on domes: Jannatul Ferdous, Dunhill Desire, Versace Eros, Khamrah & Aseel (5 × 3ML).',
     save21: 'Save 21%',
     addDiscovery: 'Add Discovery Pack',
     pathaoShop: 'Pathao Shop →',
