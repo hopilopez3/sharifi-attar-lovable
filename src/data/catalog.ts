@@ -48,7 +48,7 @@ export interface BagItem {
 
 export const CDN = 'https://cdn.pathao.com/uploads/enterprise/';
 export const SB = 'https://sharifiattar.pathao.shop/products/';
-export const WA = 'https://wa.me/8801620413401';
+export const WA = '8801620413401';
 
 export function slugify(text: string): string {
   return text
