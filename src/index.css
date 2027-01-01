@@ -75,7 +75,7 @@ h1,h2,h3,h4{font-family:'Cormorant Garamond','Noto Sans Bengali','Hind Siliguri'
 .cmd-list::-webkit-scrollbar,.drawer__f::-webkit-scrollbar,.m-card::-webkit-scrollbar{width:8px}
 .cmd-list::-webkit-scrollbar-thumb,.drawer__f::-webkit-scrollbar-thumb,.m-card::-webkit-scrollbar-thumb{background:#8c6520;border-radius:8px}
 .cmd-list::-webkit-scrollbar-track,.drawer__f::-webkit-scrollbar-track,.m-card::-webkit-scrollbar-track{background:#071510}
-.price,.card__price,.modal__price,.combo__price,.cmd-price{white-space:nowrap!important}
+.price,.card__price,.modal__price,.combo__price,.cmd-price,.cmd-it b,.b-price,.gf-prow .now,.m-p,.sz-btn__p{white-space:nowrap!important}
 .framed{position:relative}
 .framed::before,.framed::after{content:'';position:absolute;width:16px;height:16px;border-color:var(--gold);border-style:solid;pointer-events:none;opacity:.55;transition:opacity .3s,width .3s,height .3s}
 
