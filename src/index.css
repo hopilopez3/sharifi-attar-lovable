@@ -66,10 +66,10 @@ body{font-family:'Plus Jakarta Sans','Noto Sans Bengali','Hind Siliguri',system-
 h1,h2,h3,h4{font-family:'Cormorant Garamond','Noto Sans Bengali','Hind Siliguri',Georgia,serif}
 .drawer .drawer__f{padding-bottom:7rem!important;scroll-padding-bottom:7rem}
 .drawer__f .cod__submit{position:sticky;bottom:.75rem;z-index:6;margin-top:1rem;box-shadow:0 10px 28px rgba(4,10,8,.35)}
-.nav a,.hdr__acts button,.brand span{white-space:nowrap!important}
+.nav a,.hdr__act button,.brand span{white-space:nowrap!important}
 @media(min-width:1024px){.nav{flex-wrap:nowrap!important}.hdr__in{flex-wrap:nowrap!important}}
-@media(min-width:1024px) and (max-width:1500px){.nav{gap:.7rem!important}.nav a{font-size:.6rem!important;letter-spacing:.08em!important}.brand span{font-size:1.05rem!important;letter-spacing:.12em!important}.hdr__acts{gap:.55rem!important}}
-.modal__close,.drawer__x,.cmd-x,button[aria-label="Close"]{background:#0d231b!important;color:#f7df9f!important;border:1px solid rgba(216,176,91,.65)!important;border-radius:999px!important;opacity:1!important;visibility:visible!important;z-index:30!important}
+@media(min-width:1024px) and (max-width:1500px){.nav{gap:.7rem!important}.nav a{font-size:.6rem!important;letter-spacing:.08em!important}.brand span{font-size:1.05rem!important;letter-spacing:.12em!important}.hdr__act{gap:.55rem!important}}
+.x-btn,.modal__close,.drawer__x,.cmd-x,button[aria-label="Close"],button[aria-label="Close modal"]{background:#0d231b!important;color:#f7df9f!important;border:1px solid rgba(216,176,91,.65)!important;border-radius:999px!important;opacity:1!important;visibility:visible!important;z-index:30!important}
 .modal__close svg,.drawer__x svg,.cmd-x svg{stroke:#f7df9f!important;color:#f7df9f!important;opacity:1!important}
 .cmd-list,.drawer__f,.m-card{scrollbar-color:#8c6520 #071510;scrollbar-width:thin}
 .cmd-list::-webkit-scrollbar,.drawer__f::-webkit-scrollbar,.m-card::-webkit-scrollbar{width:8px}
