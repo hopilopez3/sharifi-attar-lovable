@@ -552,3 +552,9 @@ body[data-lang="bn"] .faq-item summary{font-family:var(--bn);font-size:1.05rem;l
 .m-media img{width:100%!important;height:100%!important;max-height:92dvh!important;object-fit:cover!important;display:block!important}
 .m-body{overflow-y:auto!important;max-height:92dvh!important;min-width:0!important;padding-bottom:2rem!important}
 @media(max-width:760px){.m-card:has(>.m-media){grid-template-columns:minmax(0,1fr)!important;overflow-y:auto!important;max-height:96dvh!important}.m-media{max-height:42dvh!important}.m-media img{height:42dvh!important;max-height:42dvh!important}.m-body{max-height:none!important;overflow:visible!important}}
+
+/* Full-check 2027-01-01: combo modal background + modal text contrast */
+.modal__card{background:#f6efe2!important;color:#141816!important;border-radius:18px!important}
+.modal__body,.m-body{background:#f6efe2!important;color:#2a2118!important}
+.modal__body h3,.m-body h3,.modal__body h2,.m-body h2{color:#141816!important;opacity:1!important}
+.modal__body p,.m-body p,.m-notes,.modal__notes{color:#4a3f30!important;opacity:1!important}
